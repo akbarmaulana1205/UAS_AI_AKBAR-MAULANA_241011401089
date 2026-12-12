@@ -1,0 +1,3519 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="application-version" content="SpekLab 2.1">
+  <meta name="description" content="Sistem rekomendasi perangkat dengan Dynamic MAUT, penjelasan skor, katalog, favorit, perbandingan, dan riwayat lokal.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23475f9e'/%3E%3Ctext x='16' y='21' text-anchor='middle' fill='%23ffffff' font-family='sans-serif' font-size='13' font-weight='700'%3ESL%3C/text%3E%3C/svg%3E">
+  <title>SpekLab 2.1 · Sistem Rekomendasi Perangkat</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-alt: #eef2f7;
+      --ink: #202938;
+      --muted: #596578;
+      --line: #d6dfeb;
+      --accent: #475f9e;
+      --accent-hover: #374b82;
+      --accent-soft: #e6ecf9;
+      --accent-ink: #ffffff;
+      --warn: #945916;
+      --warn-soft: #fff2df;
+      --warn-border: #e5b869;
+      --gold: #8a6412;
+      --gold-soft: #fbf2d8;
+      --ok: #166534;
+      --ok-soft: #dcfce7;
+      --fail: #991b1b;
+      --fail-soft: #fee2e2;
+      --panel-grad-start: #edf2fc;
+      --panel-grad-end: #f3effc;
+      --radius: 12px;
+      --shadow-sm: 0 2px 9px rgba(28, 42, 65, 0.06);
+      --shadow-lg: 0 14px 36px rgba(28, 42, 65, 0.14);
+    }
+
+    body[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #151922;
+      --surface: #1e2430;
+      --surface-alt: #28303f;
+      --ink: #e8edf5;
+      --muted: #adb8c8;
+      --line: #364152;
+      --accent: #9bb0e6;
+      --accent-hover: #b4c5f0;
+      --accent-soft: #2c374f;
+      --accent-ink: #141b2b;
+      --warn: #f0ba75;
+      --warn-soft: #382e21;
+      --warn-border: #8a6636;
+      --gold: #ebd082;
+      --gold-soft: #38311f;
+      --ok: #86efac;
+      --ok-soft: #173624;
+      --fail: #fca5a5;
+      --fail-soft: #3b1d22;
+      --panel-grad-start: #232c40;
+      --panel-grad-end: #29263d;
+      --shadow-sm: 0 2px 9px rgba(0, 0, 0, 0.22);
+      --shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.36);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      transition: background-color 0.2s ease, color 0.2s ease;
+      color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .site-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 25;
+    }
+
+    .header-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-align: left;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      background: var(--ink);
+      color: var(--surface);
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+    }
+
+    body[data-theme="dark"] .brand-mark {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .brand-name {
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      display: block;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+      display: block;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .nav-tab {
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--muted);
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .nav-tab:hover {
+      color: var(--ink);
+      background: var(--surface-alt);
+    }
+
+    .nav-tab.active {
+      background: var(--ink);
+      color: var(--surface);
+    }
+
+    body[data-theme="dark"] .nav-tab.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .nav-tab.info-btn {
+      border-color: var(--line);
+      color: var(--ink);
+    }
+
+    .nav-tab.info-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .badge-count {
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 99px;
+    }
+
+    .nav-tab.active .badge-count {
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .theme-toggle {
+      padding: 8px 13px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: var(--shadow-sm);
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .theme-toggle:hover {
+      background: var(--surface-alt);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    main {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 32px 20px 96px;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+      font-size: clamp(24px, 3.5vw, 34px);
+      line-height: 1.18;
+      letter-spacing: -0.03em;
+      margin: 0 0 8px;
+    }
+
+    h2 {
+      font-size: 17px;
+      margin: 0 0 4px;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin: 0 0 24px;
+      max-width: 760px;
+    }
+
+    .stepper {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+
+    .step-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+
+    .step-pill .num {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--surface-alt);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .step-pill.active {
+      border-color: var(--accent);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .step-pill.active .num,
+    .step-pill.done .num {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .step-pill:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+      gap: 16px;
+    }
+
+    .choice-card {
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease;
+    }
+
+    .choice-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .choice-card.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .icon-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+    }
+
+    .choice-card.selected .icon-box {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .choice-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    .meta-pill {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 8px;
+      border-radius: 6px;
+      align-self: flex-start;
+    }
+
+    .spec-panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .spec-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .spec-title-group {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .spec-type {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--bg);
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+    }
+
+    .weight-selector {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 3px;
+    }
+
+    .weight-selector.is-disabled {
+      opacity: 0.55;
+    }
+
+    .weight-label {
+      font-size: 11.5px;
+      color: var(--muted);
+      padding: 0 6px;
+      font-weight: 500;
+    }
+
+    .weight-btn {
+      font-size: 12px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      color: var(--muted);
+      font-weight: 500;
+      transition: all 0.12s ease;
+    }
+
+    .weight-btn:hover:not(:disabled) {
+      color: var(--ink);
+      background: var(--surface-alt);
+    }
+
+    .weight-btn.active {
+      background: var(--ink);
+      color: var(--surface);
+    }
+
+    body[data-theme="dark"] .weight-btn.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .weight-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .chip {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 13.5px;
+      background: var(--bg);
+      transition: all 0.12s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+    }
+
+    .chip.selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 500;
+    }
+
+    .brand-hint {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    .action-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+      align-items: center;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-radius: 8px;
+      padding: 10px 20px;
+      font-weight: 500;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 9px 15px;
+      font-weight: 500;
+      font-size: 13.5px;
+      color: var(--ink);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      background: var(--surface-alt);
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .catalog-controls {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    @media (max-width: 820px) {
+      .catalog-controls {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .catalog-controls {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .control-input, .control-select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .control-input:focus, .control-select:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .tag-list {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12.5px;
+      color: var(--ink);
+    }
+
+    .sort-group {
+      display: flex;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 3px;
+      flex-wrap: wrap;
+    }
+
+    .sort-btn {
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .sort-btn.active {
+      background: var(--ink);
+      color: var(--surface);
+    }
+
+    body[data-theme="dark"] .sort-btn.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .banner-warn {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border: 1px solid var(--warn-border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      font-size: 14px;
+    }
+
+    .banner-toast {
+      position: fixed;
+      top: 76px;
+      right: 20px;
+      background: var(--ink);
+      color: var(--surface);
+      border: 1px solid var(--line);
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      z-index: 60;
+      box-shadow: var(--shadow-lg);
+      animation: fadeIn 0.18s ease;
+    }
+
+    body[data-theme="dark"] .banner-toast {
+      background: var(--surface-alt);
+      color: var(--ink);
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    .product-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .product-card:hover {
+      border-color: var(--accent);
+    }
+
+    .product-card.in-compare {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rank-badge {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .card-actions-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .score-badge {
+      font-size: 13px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .score-badge.partial {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .icon-action-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      transition: all 0.12s ease;
+    }
+
+    .icon-action-btn:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+
+    .icon-action-btn.fav-active {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .brand-year-line {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+      margin-bottom: -6px;
+    }
+
+    .product-title {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+
+    .tagline-text {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .spec-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .spec-tags span {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .reason-text {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      flex: 1;
+      background: var(--bg);
+      padding: 9px 11px;
+      border-radius: 8px;
+      border-left: 3px solid var(--accent);
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      margin-top: auto;
+    }
+
+    .price-tag {
+      font-size: 18.5px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .footer-btns {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .compare-toggle {
+      font-size: 12.5px;
+      padding: 7px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .compare-toggle.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .compare-bar {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: 780px;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--accent);
+      border-radius: 12px;
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      z-index: 40;
+      box-shadow: var(--shadow-lg);
+      animation: slideUp 0.2s ease;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translate(-50%, 16px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    .compare-items-preview {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+
+    .compare-chip {
+      background: var(--surface-alt);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .compare-chip button {
+      color: var(--fail);
+      font-weight: 700;
+      padding: 0 3px;
+    }
+
+    .doc-section {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .doc-section h2 {
+      font-size: 19px;
+      margin-bottom: 10px;
+    }
+
+    .formula-box {
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      margin: 12px 0;
+      overflow-x: auto;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    .test-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 13.5px;
+    }
+
+    .test-table th,
+    .test-table td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    .test-table th {
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .status-pass {
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .status-fail {
+      background: var(--fail-soft);
+      color: var(--fail);
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      z-index: 50;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      animation: fadeIn 0.15s ease;
+    }
+
+    .modal-box {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      max-width: 720px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .modal-box.wide {
+      max-width: 920px;
+    }
+
+    .viz-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 16px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 16px;
+      margin: 14px 0;
+      align-items: center;
+    }
+
+    @media (max-width: 640px) {
+      .viz-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .bar-row {
+      margin-bottom: 10px;
+    }
+
+    .bar-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .bar-label-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-alt);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 99px;
+      transition: width 0.3s ease;
+    }
+
+    .detail-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 13.5px;
+    }
+
+    .detail-table td,
+    .detail-table th {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .detail-table th {
+      background: var(--surface-alt);
+    }
+
+    .detail-table td:first-child {
+      color: var(--muted);
+      width: 28%;
+    }
+
+    .best-highlight {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+      border-radius: 4px;
+      padding: 2px 6px;
+      display: inline-block;
+    }
+
+    .empty-state {
+      background: var(--surface);
+      border: 1px dashed var(--line);
+      border-radius: var(--radius);
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--muted);
+      max-width: 680px;
+      margin: 25px auto;
+    }
+
+    .history-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .feature-panel {
+      background: linear-gradient(135deg, var(--panel-grad-start), var(--panel-grad-end));
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px;
+      margin: 18px 0;
+    }
+
+    .feature-panel h2 {
+      margin: 0 0 8px;
+      font-size: 19px;
+      color: var(--ink);
+    }
+
+    .feature-panel p {
+      color: var(--muted);
+      margin: 0 0 12px;
+      line-height: 1.65;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .feature-tile {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .feature-tile strong {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+
+    .feature-tile span {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+      display: block;
+    }
+
+    .score-explain {
+      margin: 10px 0 0;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--line);
+      font-size: 12.5px;
+    }
+
+    .score-explain strong {
+      color: var(--ink);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .history-list {
+      display: grid;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .history-entry {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--surface);
+      color: var(--ink);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .history-entry-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+
+    .history-entry h3 {
+      margin: 0 0 6px;
+      font-size: 17px;
+      color: var(--ink);
+    }
+
+    .history-entry p {
+      margin: 6px 0;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    .history-products {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+
+    .history-products span {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--line);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .data-note {
+      font-size: 12.5px;
+      color: var(--muted);
+      padding: 12px 14px;
+      background: var(--bg);
+      border-radius: 10px;
+      border: 1px dashed var(--line);
+      margin: 12px 0 0;
+    }
+
+    .site-footer {
+      border-top: 1px solid var(--line);
+      background: var(--surface);
+      padding: 20px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .footer-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .footer-inner strong {
+      color: var(--ink);
+    }
+
+    @media (max-width: 760px) {
+      .theme-toggle { margin-left: auto; }
+      .header-inner { align-items: flex-start; }
+      .feature-panel, .history-entry { padding: 15px; }
+      .nav-tabs { overflow-x: auto; max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <button type="button" class="brand" id="brandHomeBtn" aria-label="Kembali ke beranda rekomendasi">
+        <span class="brand-mark" aria-hidden="true">SL</span>
+        <span>
+          <span class="brand-name">SpekLab</span>
+          <span class="brand-sub">Sistem Rekomendasi Perangkat · Dynamic MAUT</span>
+        </span>
+      </button>
+      <nav class="nav-tabs" id="navTabs" aria-label="Navigasi Utama"></nav>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Ganti mode tampilan">☾ Mode Gelap</button>
+    </div>
+  </header>
+
+  <main id="appContainer"></main>
+  <div id="compareBarContainer"></div>
+  <div id="modalRoot"></div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>SpekLab · UAS Kecerdasan Buatan</strong> — Akbar Maulana (NIM: 241011401089 · Kelas: 05TPLE014 · Teknik Informatika, Universitas Pamulang)
+      </div>
+      <div class="footer-note">
+        Catatan data: Harga (dalam ribuan rupiah pada basis data) dan spesifikasi merupakan data referensi/simulasi akademik; verifikasi harga dan ketersediaan terbaru ke penjual resmi sebelum membeli.
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const ICONS = {
+      laptop: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg>`,
+      phone: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>`,
+      keyboard: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><line x1="6" y1="10" x2="6.01" y2="10"/><line x1="10" y1="10" x2="10.01" y2="10"/><line x1="14" y1="10" x2="14.01" y2="10"/><line x1="18" y1="10" x2="18.01" y2="10"/><line x1="8" y1="14" x2="16" y2="14"/></svg>`,
+      mouse: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="6"/><line x1="12" y1="7" x2="12" y2="11"/></svg>`,
+      starFilled: `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+      starOutline: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`
+    };
+
+    const SPEC_LABELS = {
+      ram: "Kapasitas RAM",
+      storage: "Kapasitas Penyimpanan",
+      processor: "Keluarga Prosesor",
+      chipset: "Chipset Utama",
+      switchType: "Karakter Switch",
+      layout: "Ukuran Layout",
+      connection: "Mode Koneksi",
+      dpi: "Sensitivitas Sensor",
+      grip: "Gaya Genggaman"
+    };
+
+    const PRODUCT_DATABASE = [
+      // ==================== LAPTOP (20 Kandidat) ====================
+      {
+        id: "L01", category: "laptop", brand: "Acer", year: 2024, name: "Acer Aspire Go 15", price: 5500,
+        tagline: "Laptop ekonomis berlayar luas untuk tugas mengetik dan browsing harian.",
+        suitability: { kuliah: 2, gaming: 0, editing: 0, harian: 3 },
+        specs: { ram: 8, storage: 256, processor: "Intel" },
+        details: [["Prosesor", "Intel Core i3-N305"], ["Layar", "15.6 inci Full HD"], ["Bobot", "1.7 kg"]]
+      },
+      {
+        id: "L02", category: "laptop", brand: "Lenovo", year: 2024, name: "Lenovo IdeaPad Slim 3", price: 6800,
+        tagline: "Kombinasi bobot ringan dan efisiensi daya untuk mobilitas mahasiswa.",
+        suitability: { kuliah: 3, gaming: 0, editing: 1, harian: 3 },
+        specs: { ram: 8, storage: 512, processor: "AMD" },
+        details: [["Prosesor", "AMD Ryzen 3 7320U"], ["Layar", "14 inci FHD Anti-Glare"], ["Bobot", "1.37 kg"]]
+      },
+      {
+        id: "L03", category: "laptop", brand: "HP", year: 2024, name: "HP 14 Ryzen 5", price: 8500,
+        tagline: "Performa multitasking kencang dengan RAM 16 GB di kelas harga terjangkau.",
+        suitability: { kuliah: 3, gaming: 1, editing: 1, harian: 3 },
+        specs: { ram: 16, storage: 512, processor: "AMD" },
+        details: [["Prosesor", "AMD Ryzen 5 7430U"], ["Layar", "14 inci Full HD IPS"], ["Bobot", "1.4 kg"]]
+      },
+      {
+        id: "L04", category: "laptop", brand: "ASUS", year: 2024, name: "ASUS Vivobook 14", price: 9500,
+        tagline: "Laptop serbaguna dengan prosesor seri-H bertenaga untuk kuliah dan kerja.",
+        suitability: { kuliah: 3, gaming: 1, editing: 2, harian: 3 },
+        specs: { ram: 16, storage: 512, processor: "Intel" },
+        details: [["Prosesor", "Intel Core i5-13420H"], ["Layar", "14 inci Full HD"], ["Bobot", "1.5 kg"]]
+      },
+      {
+        id: "L05", category: "laptop", brand: "Lenovo", year: 2024, name: "Lenovo LOQ 15", price: 13200,
+        tagline: "Laptop gaming entry-mid dengan sistem pendingin ganda dan layar 144Hz.",
+        suitability: { kuliah: 2, gaming: 3, editing: 2, harian: 1 },
+        specs: { ram: 16, storage: 512, processor: "Intel" },
+        details: [["Prosesor", "Intel Core i5-12450HX"], ["GPU", "NVIDIA GeForce RTX 3050 6GB"], ["Layar", "15.6 inci FHD 144Hz 100% sRGB"]]
+      },
+      {
+        id: "L06", category: "laptop", brand: "Acer", year: 2024, name: "Acer Nitro V 15", price: 15500,
+        tagline: "Kinerja grafis RTX 4050 responsif untuk gim kompetitif dan rendering 3D.",
+        suitability: { kuliah: 1, gaming: 3, editing: 2, harian: 1 },
+        specs: { ram: 16, storage: 512, processor: "Intel" },
+        details: [["Prosesor", "Intel Core i5-13420H"], ["GPU", "NVIDIA GeForce RTX 4050"], ["Layar", "15.6 inci 144Hz"]]
+      },
+      {
+        id: "L07", category: "laptop", brand: "ASUS", year: 2025, name: "ASUS Zenbook 14 OLED", price: 16800,
+        tagline: "Ultrabook tipis berpanel OLED tajam dengan akurasi warna profesional.",
+        suitability: { kuliah: 3, gaming: 1, editing: 3, harian: 3 },
+        specs: { ram: 16, storage: 1024, processor: "Intel" },
+        details: [["Prosesor", "Intel Core Ultra 7 155H"], ["Layar", "14 inci 3K OLED 120Hz"], ["Bobot", "1.2 kg"]]
+      },
+      {
+        id: "L08", category: "laptop", brand: "Apple", year: 2024, name: "MacBook Air M3", price: 21000,
+        tagline: "Desain tanpa kipas yang senyap dengan baterai seharian untuk kreator mobile.",
+        suitability: { kuliah: 3, gaming: 1, editing: 3, harian: 3 },
+        specs: { ram: 16, storage: 512, processor: "Apple" },
+        details: [["Prosesor", "Apple M3 8-Core CPU"], ["Layar", "13.6 inci Liquid Retina"], ["Baterai", "Hingga 18 jam"]]
+      },
+      {
+        id: "L09", category: "laptop", brand: "Lenovo", year: 2025, name: "Lenovo Legion Slim 5", price: 23500,
+        tagline: "Keseimbangan bodi ramping dan tenaga GPU kelas atas untuk gaming & studio.",
+        suitability: { kuliah: 1, gaming: 3, editing: 3, harian: 1 },
+        specs: { ram: 16, storage: 1024, processor: "AMD" },
+        details: [["Prosesor", "AMD Ryzen 7 8845HS"], ["GPU", "NVIDIA GeForce RTX 4060 8GB"], ["Layar", "16 inci WQXGA 165Hz"]]
+      },
+      {
+        id: "L10", category: "laptop", brand: "Apple", year: 2024, name: "MacBook Pro 14 M4", price: 28500,
+        tagline: "Workstation ringkas dengan layar XDR dan performa komputasi tinggi.",
+        suitability: { kuliah: 2, gaming: 1, editing: 3, harian: 3 },
+        specs: { ram: 16, storage: 1024, processor: "Apple" },
+        details: [["Prosesor", "Apple M4 10-Core CPU"], ["Layar", "14.2 inci Liquid Retina XDR"], ["Port", "Thunderbolt 4, HDMI, SDXC"]]
+      },
+      {
+        id: "L11", category: "laptop", brand: "ASUS", year: 2025, name: "ASUS ROG Zephyrus G14", price: 31000,
+        tagline: "Laptop gaming ultra-portabel premium dengan sasis CNC aluminium.",
+        suitability: { kuliah: 2, gaming: 3, editing: 3, harian: 2 },
+        specs: { ram: 32, storage: 1024, processor: "AMD" },
+        details: [["Prosesor", "AMD Ryzen 9 8945HS"], ["GPU", "NVIDIA GeForce RTX 4070"], ["Layar", "14 inci 3K OLED 120Hz"]]
+      },
+      {
+        id: "L12", category: "laptop", brand: "ASUS", year: 2025, name: "ASUS ProArt PX13", price: 35000,
+        tagline: "Laptop konvertibel khusus kreator profesional dengan RAM 32 GB.",
+        suitability: { kuliah: 1, gaming: 2, editing: 3, harian: 2 },
+        specs: { ram: 32, storage: 1024, processor: "AMD" },
+        details: [["Prosesor", "AMD Ryzen AI 9 HX 370"], ["GPU", "NVIDIA GeForce RTX 4060"], ["Layar", "13.3 inci OLED Touch"]]
+      },
+      {
+        id: "L13", category: "laptop", brand: "HP", year: 2024, name: "HP Pavilion Aero 13", price: 11800,
+        tagline: "Laptop ultraringan di bawah 1 kg dengan rasio layar 16:10 untuk produktivitas.",
+        suitability: { kuliah: 3, gaming: 0, editing: 2, harian: 3 },
+        specs: { ram: 16, storage: 512, processor: "AMD" },
+        details: [["Prosesor", "AMD Ryzen 5 8640U"], ["Layar", "13.3 inci WUXGA 16:10"], ["Bobot", "0.97 kg"]]
+      },
+      {
+        id: "L14", category: "laptop", brand: "Acer", year: 2024, name: "Acer Swift Go 14 OLED", price: 12400,
+        tagline: "Laptop tipis berlayar OLED responsif untuk kuliah, desain ringan, dan kerja remote.",
+        suitability: { kuliah: 3, gaming: 1, editing: 2, harian: 3 },
+        specs: { ram: 16, storage: 512, processor: "Intel" },
+        details: [["Prosesor", "Intel Core Ultra 5 125H"], ["Layar", "14 inci 2.8K OLED 90Hz"], ["Bobot", "1.32 kg"]]
+      },
+      {
+        id: "L15", category: "laptop", brand: "Lenovo", year: 2025, name: "Lenovo Yoga 7 2-in-1", price: 17900,
+        tagline: "Laptop layar sentuh fleksibel dengan dukungan pena digital untuk sketsa dan catatan.",
+        suitability: { kuliah: 3, gaming: 1, editing: 3, harian: 3 },
+        specs: { ram: 16, storage: 1024, processor: "AMD" },
+        details: [["Prosesor", "AMD Ryzen 7 8840HS"], ["Layar", "14 inci WUXGA OLED Touch"], ["Fitur", "Engsel 360° + Stylus"]]
+      },
+      {
+        id: "L16", category: "laptop", brand: "HP", year: 2025, name: "HP Victus 16 Gaming", price: 18500,
+        tagline: "Laptop gaming layar besar 16 inci dengan grafis RTX 4060 untuk sesi bermain imersif.",
+        suitability: { kuliah: 2, gaming: 3, editing: 2, harian: 1 },
+        specs: { ram: 16, storage: 512, processor: "AMD" },
+        details: [["Prosesor", "AMD Ryzen 7 8845HS"], ["GPU", "NVIDIA GeForce RTX 4060"], ["Layar", "16.1 inci FHD 144Hz"]]
+      },
+      {
+        id: "L17", category: "laptop", brand: "Apple", year: 2025, name: "MacBook Air 15 M4", price: 24500,
+        tagline: "Layar lapang 15.3 inci dalam bodi tipis ringan dengan chip M4 generasi baru.",
+        suitability: { kuliah: 3, gaming: 1, editing: 3, harian: 3 },
+        specs: { ram: 16, storage: 512, processor: "Apple" },
+        details: [["Prosesor", "Apple M4 10-Core CPU"], ["Layar", "15.3 inci Liquid Retina"], ["Audio", "Sistem 6 speaker Spatial Audio"]]
+      },
+      {
+        id: "L18", category: "laptop", brand: "Acer", year: 2025, name: "Acer Predator Helios Neo 16", price: 26800,
+        tagline: "Performa gaming bertenaga tinggi dengan layar 165Hz dan pendinginan AeroBlade 3D.",
+        suitability: { kuliah: 1, gaming: 3, editing: 3, harian: 1 },
+        specs: { ram: 16, storage: 1024, processor: "Intel" },
+        details: [["Prosesor", "Intel Core i7-14700HX"], ["GPU", "NVIDIA GeForce RTX 4060"], ["Layar", "16 inci WQXGA 165Hz"]]
+      },
+      {
+        id: "L19", category: "laptop", brand: "HP", year: 2025, name: "HP Omen Transcend 14", price: 29500,
+        tagline: "Laptop gaming ringkas berpanel OLED dengan desain modern dan portabilitas tinggi.",
+        suitability: { kuliah: 2, gaming: 3, editing: 3, harian: 2 },
+        specs: { ram: 32, storage: 1024, processor: "Intel" },
+        details: [["Prosesor", "Intel Core Ultra 7 155H"], ["GPU", "NVIDIA GeForce RTX 4060"], ["Layar", "14 inci 2.8K OLED 120Hz"]]
+      },
+      {
+        id: "L20", category: "laptop", brand: "Apple", year: 2025, name: "MacBook Pro 16 M4 Max", price: 34900,
+        tagline: "Performa kelas studio untuk kompilasi berat, grading warna, dan produksi video 4K/8K.",
+        suitability: { kuliah: 2, gaming: 2, editing: 3, harian: 3 },
+        specs: { ram: 32, storage: 1024, processor: "Apple" },
+        details: [["Prosesor", "Apple M4 Max"], ["Layar", "16.2 inci Liquid Retina XDR"], ["Baterai", "Hingga 24 jam"]]
+      },
+
+      // ==================== HANDPHONE (22 Kandidat) ====================
+      {
+        id: "P01", category: "phone", brand: "Samsung", year: 2024, name: "Samsung Galaxy A15", price: 2400,
+        tagline: "Layar Super AMOLED cerah dengan jaminan pembaruan keamanan panjang.",
+        suitability: { kuliah: 2, gaming: 1, editing: 0, harian: 3 },
+        specs: { ram: 8, storage: 128, chipset: "MediaTek" },
+        details: [["Chipset", "MediaTek Helio G99"], ["Layar", "6.5 inci Super AMOLED 90Hz"], ["Baterai", "5000 mAh"]]
+      },
+      {
+        id: "P02", category: "phone", brand: "Xiaomi", year: 2024, name: "Redmi Note 13", price: 2700,
+        tagline: "Ponsel harian dengan layar AMOLED 120Hz dan bezel tipis di kelas entry.",
+        suitability: { kuliah: 2, gaming: 1, editing: 0, harian: 3 },
+        specs: { ram: 8, storage: 128, chipset: "Snapdragon" },
+        details: [["Chipset", "Qualcomm Snapdragon 685"], ["Layar", "6.67 inci AMOLED 120Hz"], ["Baterai", "5000 mAh"]]
+      },
+      {
+        id: "P03", category: "phone", brand: "Infinix", year: 2024, name: "Infinix GT 20 Pro", price: 4300,
+        tagline: "Ponsel gaming terjangkau dengan layar 144Hz dan chip tampilan khusus.",
+        suitability: { kuliah: 1, gaming: 3, editing: 1, harian: 2 },
+        specs: { ram: 12, storage: 256, chipset: "MediaTek" },
+        details: [["Chipset", "MediaTek Dimensity 8200 Ultimate"], ["Layar", "6.78 inci AMOLED 144Hz"], ["Baterai", "5000 mAh"]]
+      },
+      {
+        id: "P04", category: "phone", brand: "Samsung", year: 2024, name: "Samsung Galaxy A55 5G", price: 5400,
+        tagline: "Bodi bingkai metal tahan air IP67 dengan kamera stabil untuk konten sosial.",
+        suitability: { kuliah: 3, gaming: 2, editing: 2, harian: 3 },
+        specs: { ram: 8, storage: 256, chipset: "Lainnya" },
+        details: [["Chipset", "Samsung Exynos 1480"], ["Layar", "6.6 inci Super AMOLED 120Hz"], ["Ketahanan", "IP67 Water Resistant"]]
+      },
+      {
+        id: "P05", category: "phone", brand: "Xiaomi", year: 2025, name: "POCO X7 Pro", price: 5600,
+        tagline: "Rasio performa terhadap harga terbaik untuk gim berat di kelas menengah.",
+        suitability: { kuliah: 2, gaming: 3, editing: 2, harian: 2 },
+        specs: { ram: 12, storage: 256, chipset: "MediaTek" },
+        details: [["Chipset", "MediaTek Dimensity 8400 Ultra"], ["Layar", "6.67 inci AMOLED 120Hz"], ["Baterai", "6000 mAh"]]
+      },
+      {
+        id: "P06", category: "phone", brand: "Google", year: 2024, name: "Google Pixel 8a", price: 7500,
+        tagline: "Pengalaman Android bersih dengan pemrosesan fotografi AI kelas atas.",
+        suitability: { kuliah: 3, gaming: 1, editing: 2, harian: 3 },
+        specs: { ram: 8, storage: 128, chipset: "Lainnya" },
+        details: [["Chipset", "Google Tensor G3"], ["Layar", "6.1 inci OLED 120Hz"], ["Dukungan OS", "Pembaruan hingga 7 tahun"]]
+      },
+      {
+        id: "P07", category: "phone", brand: "Xiaomi", year: 2025, name: "Xiaomi 14T Pro", price: 8900,
+        tagline: "Kolaborasi optik Leica dan pengisian daya 120W dalam paket flagship killer.",
+        suitability: { kuliah: 2, gaming: 3, editing: 3, harian: 3 },
+        specs: { ram: 12, storage: 512, chipset: "MediaTek" },
+        details: [["Chipset", "MediaTek Dimensity 9300+"], ["Kamera", "Leica Summilux 50MP"], ["Pengisian", "120W HyperCharge"]]
+      },
+      {
+        id: "P08", category: "phone", brand: "Apple", year: 2023, name: "iPhone 15", price: 12500,
+        tagline: "Perekaman video 4K Dolby Vision konsisten dan ekosistem aplikasi solid.",
+        suitability: { kuliah: 3, gaming: 2, editing: 3, harian: 3 },
+        specs: { ram: 6, storage: 128, chipset: "Apple" },
+        details: [["Chipset", "Apple A16 Bionic"], ["Layar", "6.1 inci Super Retina XDR"], ["Port", "USB-C"]]
+      },
+      {
+        id: "P09", category: "phone", brand: "ASUS", year: 2024, name: "ASUS ROG Phone 8", price: 15000,
+        tagline: "Smartphone esports dengan tombol ultrasonik AirTrigger dan layar 165Hz.",
+        suitability: { kuliah: 1, gaming: 3, editing: 1, harian: 1 },
+        specs: { ram: 16, storage: 512, chipset: "Snapdragon" },
+        details: [["Chipset", "Snapdragon 8 Gen 3"], ["Layar", "6.78 inci AMOLED 165Hz"], ["Baterai", "5500 mAh"]]
+      },
+      {
+        id: "P10", category: "phone", brand: "Apple", year: 2024, name: "iPhone 16", price: 15500,
+        tagline: "Chip A18 generasi baru dengan tombol Camera Control untuk kreasi cepat.",
+        suitability: { kuliah: 3, gaming: 3, editing: 3, harian: 3 },
+        specs: { ram: 8, storage: 256, chipset: "Apple" },
+        details: [["Chipset", "Apple A18"], ["Layar", "6.1 inci Super Retina XDR"], ["Fitur", "Action Button & Camera Control"]]
+      },
+      {
+        id: "P11", category: "phone", brand: "Samsung", year: 2024, name: "Samsung Galaxy S24 Ultra", price: 17500,
+        tagline: "Perangkat produktivitas all-in-one dengan S Pen terintegrasi dan layar anti-reflektif.",
+        suitability: { kuliah: 3, gaming: 3, editing: 3, harian: 3 },
+        specs: { ram: 12, storage: 256, chipset: "Snapdragon" },
+        details: [["Chipset", "Snapdragon 8 Gen 3 for Galaxy"], ["Layar", "6.8 inci QHD+ AMOLED"], ["Kamera", "200MP Quad Telephoto + S Pen"]]
+      },
+      {
+        id: "P12", category: "phone", brand: "Apple", year: 2024, name: "iPhone 16 Pro", price: 18000,
+        tagline: "Bodi titanium ringan dengan perekaman ProRes Log untuk produksi video.",
+        suitability: { kuliah: 3, gaming: 3, editing: 3, harian: 3 },
+        specs: { ram: 8, storage: 512, chipset: "Apple" },
+        details: [["Chipset", "Apple A18 Pro"], ["Layar", "6.3 inci LTPO OLED 120Hz"], ["Video", "4K 120fps ProRes"]]
+      },
+      {
+        id: "P13", category: "phone", brand: "Infinix", year: 2024, name: "Infinix Note 40 Pro", price: 2950,
+        tagline: "Layar lengkung AMOLED 120Hz dengan pengisian cepat dan fitur pengisian nirkabel.",
+        suitability: { kuliah: 2, gaming: 2, editing: 1, harian: 3 },
+        specs: { ram: 8, storage: 256, chipset: "MediaTek" },
+        details: [["Chipset", "MediaTek Helio G99 Ultimate"], ["Layar", "6.78 inci 3D Curved AMOLED 120Hz"], ["Kamera", "108MP OIS"]]
+      },
+      {
+        id: "P14", category: "phone", brand: "Xiaomi", year: 2024, name: "Redmi Note 13 Pro 5G", price: 3950,
+        tagline: "Kamera beresolusi tinggi dengan konektivitas 5G dan layar tajam 1.5K.",
+        suitability: { kuliah: 2, gaming: 2, editing: 2, harian: 3 },
+        specs: { ram: 8, storage: 256, chipset: "Snapdragon" },
+        details: [["Chipset", "Snapdragon 7s Gen 2"], ["Layar", "6.67 inci AMOLED 120Hz"], ["Kamera", "200MP OIS"]]
+      },
+      {
+        id: "P15", category: "phone", brand: "Samsung", year: 2024, name: "Samsung Galaxy A35 5G", price: 4600,
+        tagline: "Pilihan kelas menengah yang seimbang untuk aktivitas harian, foto, dan hiburan.",
+        suitability: { kuliah: 3, gaming: 2, editing: 1, harian: 3 },
+        specs: { ram: 8, storage: 256, chipset: "Lainnya" },
+        details: [["Chipset", "Samsung Exynos 1380"], ["Layar", "6.6 inci Super AMOLED 120Hz"], ["Ketahanan", "IP67"]]
+      },
+      {
+        id: "P16", category: "phone", brand: "Google", year: 2024, name: "Google Pixel 9", price: 11800,
+        tagline: "Komputasi foto andal, layar Actua cerah, dan fitur asisten pintar bawaan.",
+        suitability: { kuliah: 3, gaming: 2, editing: 3, harian: 3 },
+        specs: { ram: 12, storage: 128, chipset: "Lainnya" },
+        details: [["Chipset", "Google Tensor G4"], ["Layar", "6.3 inci Actua OLED 120Hz"], ["RAM", "12 GB LPDDR5X"]]
+      },
+      {
+        id: "P17", category: "phone", brand: "Samsung", year: 2024, name: "Samsung Galaxy S24+", price: 13900,
+        tagline: "Layar QHD+ lega dengan memori besar dan fitur Galaxy AI untuk produktivitas.",
+        suitability: { kuliah: 3, gaming: 3, editing: 3, harian: 3 },
+        specs: { ram: 12, storage: 256, chipset: "Lainnya" },
+        details: [["Chipset", "Samsung Exynos 2400"], ["Layar", "6.7 inci QHD+ Dynamic AMOLED 2X"], ["Baterai", "4900 mAh"]]
+      },
+      {
+        id: "P18", category: "phone", brand: "ASUS", year: 2024, name: "ASUS Zenfone 11 Ultra", price: 11200,
+        tagline: "Layar besar dengan stabilisasi gimbal kamera dan chipset performa tinggi.",
+        suitability: { kuliah: 2, gaming: 3, editing: 3, harian: 3 },
+        specs: { ram: 12, storage: 256, chipset: "Snapdragon" },
+        details: [["Chipset", "Qualcomm Snapdragon 8 Gen 3"], ["Layar", "6.78 inci AMOLED 144Hz"], ["Kamera", "6-Axis Hybrid Gimbal Stabilizer 3.0"]]
+      },
+      {
+        id: "P19", category: "phone", brand: "Google", year: 2024, name: "Google Pixel 9 Pro", price: 15800,
+        tagline: "Kamera telefoto periskop dan pemrosesan gambar presisi dalam bodi ringkas.",
+        suitability: { kuliah: 3, gaming: 2, editing: 3, harian: 3 },
+        specs: { ram: 16, storage: 256, chipset: "Lainnya" },
+        details: [["Chipset", "Google Tensor G4"], ["Layar", "6.3 inci Super Actua LTPO OLED"], ["RAM", "16 GB"]]
+      },
+      {
+        id: "P20", category: "phone", brand: "Apple", year: 2024, name: "iPhone 16 Pro Max", price: 17900,
+        tagline: "Layar terbesar di lini iPhone dengan daya tahan baterai paling awet untuk kreasi konten.",
+        suitability: { kuliah: 3, gaming: 3, editing: 3, harian: 3 },
+        specs: { ram: 8, storage: 512, chipset: "Apple" },
+        details: [["Chipset", "Apple A18 Pro"], ["Layar", "6.9 inci Super Retina XDR"], ["Kamera", "48MP Fusion + 5x Telephoto"]]
+      },
+      {
+        id: "P21", category: "phone", brand: "Samsung", year: 2025, name: "Samsung Galaxy A56 5G", price: 6000,
+        tagline: "Ponsel kelas menengah dengan layar luas dan dukungan jaringan 5G.",
+        suitability: { kuliah: 3, gaming: 2, editing: 2, harian: 3 },
+        specs: { ram: 8, storage: 256, chipset: "Lainnya" },
+        details: [["Chipset", "Exynos kelas menengah 5G (referensi)"], ["Layar", "Super AMOLED 6.7 inci (referensi)"], ["Koneksi", "5G + Multi kamera belakang"]]
+      },
+      {
+        id: "P22", category: "phone", brand: "Xiaomi", year: 2025, name: "Xiaomi Redmi Note 14 Pro 5G", price: 5000,
+        tagline: "Ponsel menengah dengan layar tajam dan fitur kamera serbaguna.",
+        suitability: { kuliah: 3, gaming: 2, editing: 2, harian: 3 },
+        specs: { ram: 8, storage: 256, chipset: "MediaTek" },
+        details: [["Chipset", "Dimensity kelas menengah 5G (referensi)"], ["Layar", "AMOLED 120 Hz (referensi)"], ["Kamera", "Resolusi tinggi (referensi)"]]
+      },
+
+      // ==================== KEYBOARD (21 Kandidat) ====================
+      {
+        id: "K01", category: "keyboard", brand: "Logitech", year: 2022, name: "Logitech K120", price: 150,
+        tagline: "Papan ketik kabel standar perkantoran yang awet dan tahan tumpahan cairan.",
+        suitability: { kuliah: 3, gaming: 0, editing: 0, harian: 3 },
+        specs: { switchType: "Membran", layout: "Full", connection: "Kabel" },
+        details: [["Tipe Tombol", "Membran dengan Numpad penuh"], ["Koneksi", "USB-A Kabel"], ["Ketahanan", "Spill-resistant"]]
+      },
+      {
+        id: "K02", category: "keyboard", brand: "Logitech", year: 2023, name: "Logitech K380s Pebble", price: 450,
+        tagline: "Keyboard nirkabel tipis multi-perangkat yang mudah masuk ke dalam tas kuliah.",
+        suitability: { kuliah: 3, gaming: 0, editing: 1, harian: 3 },
+        specs: { switchType: "Membran", layout: "75%", connection: "Wireless" },
+        details: [["Tipe Tombol", "Scissor-switch senyap"], ["Koneksi", "Bluetooth Easy-Switch 3 perangkat"], ["Daya", "2x baterai AAA hingga 36 bulan"]]
+      },
+      {
+        id: "K03", category: "keyboard", brand: "Fantech", year: 2024, name: "Fantech Maxfit61 Frost", price: 520,
+        tagline: "Keyboard mekanikal 60% terjangkau dengan soket hot-swappable universal.",
+        suitability: { kuliah: 2, gaming: 3, editing: 1, harian: 2 },
+        specs: { switchType: "Linear", layout: "60%", connection: "Kabel" },
+        details: [["Switch", "Outemu Red Linear"], ["Koneksi", "USB-C lepas-pasang"], ["Fitur", "South-facing PCB RGB"]]
+      },
+      {
+        id: "K04", category: "keyboard", brand: "Royal Kludge", year: 2024, name: "Royal Kludge RK61", price: 650,
+        tagline: "Keyboard mekanikal tri-mode ringkas dengan umpan balik klik yang tegas.",
+        suitability: { kuliah: 2, gaming: 2, editing: 1, harian: 2 },
+        specs: { switchType: "Clicky", layout: "60%", connection: "Wireless" },
+        details: [["Switch", "RK Blue Clicky (Hot-swappable)"], ["Koneksi", "Bluetooth, 2.4GHz, dan USB-C"], ["Dimensi", "61 tombol ringkas"]]
+      },
+      {
+        id: "K05", category: "keyboard", brand: "Noir", year: 2024, name: "Noir Timeless 82", price: 1050,
+        tagline: "Layout 75% dengan kenop putar volume dan peredam suara silikon bawaan.",
+        suitability: { kuliah: 3, gaming: 2, editing: 2, harian: 3 },
+        specs: { switchType: "Tactile", layout: "75%", connection: "Wireless" },
+        details: [["Switch", "Gateron Pro Brown Tactile"], ["Koneksi", "Tri-Mode Wireless & Kabel"], ["Fitur", "Rotary Knob Aluminium"]]
+      },
+      {
+        id: "K06", category: "keyboard", brand: "Keychron", year: 2023, name: "Keychron K2 V2", price: 1300,
+        tagline: "Standar keyboard mekanikal produktivitas untuk pengguna macOS dan Windows.",
+        suitability: { kuliah: 3, gaming: 1, editing: 2, harian: 3 },
+        specs: { switchType: "Tactile", layout: "75%", connection: "Wireless" },
+        details: [["Switch", "Gateron G Pro Brown"], ["Koneksi", "Bluetooth 5.1 dan USB-C"], ["Kompatibilitas", "Tombol khusus Mac & Windows"]]
+      },
+      {
+        id: "K07", category: "keyboard", brand: "Razer", year: 2023, name: "Razer Huntsman Mini", price: 1400,
+        tagline: "Aktuasi switch optik ultra-cepat untuk ruang gerak mouse yang lega saat gaming.",
+        suitability: { kuliah: 1, gaming: 3, editing: 1, harian: 1 },
+        specs: { switchType: "Linear", layout: "60%", connection: "Kabel" },
+        details: [["Switch", "Razer Linear Optical Gen-2"], ["Keycap", "Doubleshot PBT"], ["Koneksi", "USB-C Kabel"]]
+      },
+      {
+        id: "K08", category: "keyboard", brand: "Keychron", year: 2024, name: "Keychron K8 Pro", price: 1650,
+        tagline: "Keyboard TKL nirkabel dengan dukungan penuh kustomisasi QMK/VIA.",
+        suitability: { kuliah: 3, gaming: 2, editing: 3, harian: 3 },
+        specs: { switchType: "Tactile", layout: "TKL", connection: "Wireless" },
+        details: [["Switch", "Keychron K Pro Brown"], ["Keycap", "OSA Profile Double-shot PBT"], ["Firmware", "QMK / VIA Programmable"]]
+      },
+      {
+        id: "K09", category: "keyboard", brand: "Corsair", year: 2023, name: "Corsair K70 RGB TKL", price: 1900,
+        tagline: "Pelat atas aluminium kokoh dengan polling rate 8000Hz untuk turnamen.",
+        suitability: { kuliah: 1, gaming: 3, editing: 1, harian: 1 },
+        specs: { switchType: "Linear", layout: "TKL", connection: "Kabel" },
+        details: [["Switch", "Cherry MX Red"], ["Rangka", "Brushed Aluminium"], ["Fitur", "Tournament Switch Lock"]]
+      },
+      {
+        id: "K10", category: "keyboard", brand: "Logitech", year: 2024, name: "Logitech MX Keys S", price: 1950,
+        tagline: "Tombol cekung ergonomis dengan lampu latar pintar untuk pengetikan intensif.",
+        suitability: { kuliah: 3, gaming: 0, editing: 3, harian: 3 },
+        specs: { switchType: "Membran", layout: "Full", connection: "Wireless" },
+        details: [["Tipe Tombol", "Perfect Stroke Scissor"], ["Koneksi", "Logi Bolt & Bluetooth"], ["Fitur", "Smart Illumination & Smart Actions"]]
+      },
+      {
+        id: "K11", category: "keyboard", brand: "ASUS", year: 2024, name: "ASUS ROG Azoth", price: 2950,
+        tagline: "Keyboard gaming 75% gasket-mount dilengkapi layar OLED mini pemantau sistem.",
+        suitability: { kuliah: 2, gaming: 3, editing: 2, harian: 2 },
+        specs: { switchType: "Linear", layout: "75%", connection: "Wireless" },
+        details: [["Switch", "ROG NX Snow Linear (Pre-lubed)"], ["Struktur", "Silicone Gasket Mount 3-layer"], ["Fitur", "2-inch OLED Display"]]
+      },
+      {
+        id: "K12", category: "keyboard", brand: "Keychron", year: 2024, name: "Keychron Q1 Pro", price: 3300,
+        tagline: "Sasis CNC aluminium penuh berkelas antusias untuk mengetik dan menyunting presisi.",
+        suitability: { kuliah: 2, gaming: 1, editing: 3, harian: 2 },
+        specs: { switchType: "Tactile", layout: "75%", connection: "Wireless" },
+        details: [["Switch", "Gateron Jupiter Banana"], ["Rangka", "Full CNC Machined Aluminum"], ["Firmware", "QMK / VIA Open Source"]]
+      },
+      {
+        id: "K13", category: "keyboard", brand: "Fantech", year: 2024, name: "Fantech Atom87 MK876", price: 340,
+        tagline: "Keyboard mekanikal TKL ekonomis dengan switch klik responsif untuk pemula.",
+        suitability: { kuliah: 2, gaming: 2, editing: 1, harian: 2 },
+        specs: { switchType: "Clicky", layout: "TKL", connection: "Kabel" },
+        details: [["Switch", "Outemu Blue Clicky"], ["Layout", "87 tombol TKL"], ["Koneksi", "USB Kabel"]]
+      },
+      {
+        id: "K14", category: "keyboard", brand: "Royal Kludge", year: 2024, name: "Royal Kludge R75", price: 580,
+        tagline: "Keyboard 75% gasket mount dengan knob dan switch linear halus di harga bersahabat.",
+        suitability: { kuliah: 3, gaming: 2, editing: 2, harian: 3 },
+        specs: { switchType: "Linear", layout: "75%", connection: "Kabel" },
+        details: [["Switch", "RK Red Linear"], ["Struktur", "Gasket Mount + Foam"], ["Fitur", "Volume Knob"]]
+      },
+      {
+        id: "K15", category: "keyboard", brand: "Noir", year: 2024, name: "Noir N1 Pro 75", price: 890,
+        tagline: "Keyboard mekanikal 75% dengan sensasi ketik empuk dan desain bersih untuk meja kerja.",
+        suitability: { kuliah: 3, gaming: 2, editing: 2, harian: 3 },
+        specs: { switchType: "Linear", layout: "75%", connection: "Wireless" },
+        details: [["Switch", "Linear Factory Lubed"], ["Koneksi", "Bluetooth, 2.4GHz, dan USB-C"], ["Layout", "75% Ringkas"]]
+      },
+      {
+        id: "K16", category: "keyboard", brand: "Razer", year: 2024, name: "Razer BlackWidow V4 X", price: 1550,
+        tagline: "Keyboard gaming ukuran penuh dengan tombol makro dedikasi dan pencahayaan Chroma RGB.",
+        suitability: { kuliah: 2, gaming: 3, editing: 2, harian: 2 },
+        specs: { switchType: "Clicky", layout: "Full", connection: "Kabel" },
+        details: [["Switch", "Razer Green Clicky"], ["Layout", "Full Size + 6 Macro Keys"], ["Koneksi", "Kabel USB"]]
+      },
+      {
+        id: "K17", category: "keyboard", brand: "Corsair", year: 2024, name: "Corsair K65 Plus Wireless", price: 2250,
+        tagline: "Keyboard 75% nirkabel dengan putaran dial multifungsi dan switch linear redaman suara.",
+        suitability: { kuliah: 2, gaming: 3, editing: 2, harian: 2 },
+        specs: { switchType: "Linear", layout: "75%", connection: "Wireless" },
+        details: [["Switch", "Corsair MLX Red v2"], ["Koneksi", "2.4GHz Slipstream & Bluetooth"], ["Layout", "75% + Control Dial"]]
+      },
+      {
+        id: "K18", category: "keyboard", brand: "ASUS", year: 2024, name: "ASUS ROG Falchion RX Low Profile", price: 2150,
+        tagline: "Keyboard 60% low-profile nirkabel dengan touch panel untuk kontrol cepat.",
+        suitability: { kuliah: 2, gaming: 3, editing: 2, harian: 2 },
+        specs: { switchType: "Linear", layout: "60%", connection: "Wireless" },
+        details: [["Switch", "ROG RX Low Profile Red"], ["Koneksi", "ROG Omni Receiver & Bluetooth"], ["Fitur", "Interactive Touch Panel"]]
+      },
+      {
+        id: "K19", category: "keyboard", brand: "Noir", year: 2024, name: "Noir Mylar 65", price: 760,
+        tagline: "Keyboard ringkas 65% dengan tombol panah terpisah yang praktis untuk coding dan mengetik.",
+        suitability: { kuliah: 3, gaming: 2, editing: 2, harian: 3 },
+        specs: { switchType: "Tactile", layout: "65%", connection: "Wireless" },
+        details: [["Switch", "Tactile Switch"], ["Koneksi", "Tri-Mode Wireless & Kabel"], ["Layout", "65% dengan Arrow Keys"]]
+      },
+      {
+        id: "K20", category: "keyboard", brand: "Keychron", year: 2024, name: "Keychron Q6 Pro", price: 3450,
+        tagline: "Keyboard mekanikal full-size berangka aluminium penuh dengan numpad untuk akuntansi dan data.",
+        suitability: { kuliah: 3, gaming: 1, editing: 3, harian: 2 },
+        specs: { switchType: "Tactile", layout: "Full", connection: "Wireless" },
+        details: [["Switch", "Keychron K Pro Banana Tactile"], ["Rangka", "Full CNC Aluminium"], ["Layout", "Full Size 100% + Numpad"]]
+      },
+      {
+        id: "K21", category: "keyboard", brand: "Keychron", year: 2025, name: "Keychron K2 HE", price: 2300,
+        tagline: "Keyboard ringkas dengan fitur magnetik dan opsi penyesuaian untuk pengguna antusias.",
+        suitability: { kuliah: 2, gaming: 3, editing: 2, harian: 2 },
+        specs: { switchType: "Linear", layout: "75%", connection: "Wireless" },
+        details: [["Switch", "Hall Effect / magnetic linear switch (referensi)"], ["Layout", "75%"], ["Koneksi", "USB-C dan nirkabel (referensi)"]]
+      },
+
+      // ==================== MOUSE (21 Kandidat) ====================
+      {
+        id: "M01", category: "mouse", brand: "Logitech", year: 2022, name: "Logitech M331 Silent", price: 280,
+        tagline: "Klik hening hingga 90% dengan bentuk kontur nyaman untuk bekerja di ruang tenang.",
+        suitability: { kuliah: 3, gaming: 0, editing: 0, harian: 3 },
+        specs: { dpi: 1000, connection: "Wireless", grip: "Palm" },
+        details: [["Sensor", "Optik Presisi 1000 DPI"], ["Akustik", "SilentTouch 90% noise reduction"], ["Baterai", "1x AA hingga 24 bulan"]]
+      },
+      {
+        id: "M02", category: "mouse", brand: "Fantech", year: 2024, name: "Fantech Helios II XD3V3", price: 420,
+        tagline: "Mouse simetris ringan dengan sensor optik tinggi untuk gamer kompetitif hemat.",
+        suitability: { kuliah: 1, gaming: 3, editing: 1, harian: 2 },
+        specs: { dpi: 26000, connection: "Wireless", grip: "Claw" },
+        details: [["Sensor", "PixArt PAW3395 26000 DPI"], ["Bobot", "55 gram"], ["Koneksi", "Tri-Mode Wireless & Kabel"]]
+      },
+      {
+        id: "M03", category: "mouse", brand: "Logitech", year: 2022, name: "Logitech G304 Lightspeed", price: 450,
+        tagline: "Konektivitas nirkabel 1ms yang andal dan hemat baterai untuk gaming harian.",
+        suitability: { kuliah: 1, gaming: 3, editing: 0, harian: 2 },
+        specs: { dpi: 12000, connection: "Wireless", grip: "Claw" },
+        details: [["Sensor", "HERO 12000 DPI"], ["Koneksi", "2.4GHz Lightspeed 1ms"], ["Bobot", "99 gram"]]
+      },
+      {
+        id: "M04", category: "mouse", brand: "Razer", year: 2023, name: "Razer DeathAdder V3", price: 780,
+        tagline: "Bentuk ergonomis ikonik berkecepatan tinggi dengan kabel fleksibel Speedflex.",
+        suitability: { kuliah: 1, gaming: 3, editing: 1, harian: 1 },
+        specs: { dpi: 30000, connection: "Kabel", grip: "Palm" },
+        details: [["Sensor", "Focus Pro 30K Optical"], ["Bobot", "59 gram ultra-ringan"], ["Polling Rate", "Hingga 8000 Hz"]]
+      },
+      {
+        id: "M05", category: "mouse", brand: "Razer", year: 2023, name: "Razer Basilisk V3", price: 900,
+        tagline: "Mouse multifungsi dengan 11 tombol makro dan roda gulir pintar HyperScroll.",
+        suitability: { kuliah: 1, gaming: 3, editing: 2, harian: 1 },
+        specs: { dpi: 26000, connection: "Kabel", grip: "Palm" },
+        details: [["Sensor", "Razer Focus+ 26000 DPI"], ["Roda Gulir", "HyperScroll Tilt Wheel"], ["Tombol", "11 Programmable Buttons"]]
+      },
+      {
+        id: "M06", category: "mouse", brand: "Logitech", year: 2023, name: "Logitech Lift Vertical", price: 1050,
+        tagline: "Sudut ergonomis 57 derajat untuk mengurangi ketegangan pergelangan tangan.",
+        suitability: { kuliah: 3, gaming: 0, editing: 2, harian: 3 },
+        specs: { dpi: 4000, connection: "Wireless", grip: "Palm" },
+        details: [["Desain", "Ergonomis Vertikal 57°"], ["Sensor", "4000 DPI dapat diatur"], ["Koneksi", "Bluetooth & Logi Bolt"]]
+      },
+      {
+        id: "M07", category: "mouse", brand: "Pulsar", year: 2024, name: "Pulsar X2 Mini", price: 1400,
+        tagline: "Bodi mungil simetris 52 gram yang dirancang khusus untuk gaya genggaman fingertip.",
+        suitability: { kuliah: 0, gaming: 3, editing: 1, harian: 1 },
+        specs: { dpi: 26000, connection: "Wireless", grip: "Fingertip" },
+        details: [["Sensor", "PixArt PAW3395 26000 DPI"], ["Bobot", "52 gram"], ["Koneksi", "2.4GHz Wireless & USB-C"]]
+      },
+      {
+        id: "M08", category: "mouse", brand: "Logitech", year: 2023, name: "Logitech MX Master 3S", price: 1600,
+        tagline: "Standar emas produktivitas dan editing dengan roda gulir horizontal dan MagSpeed.",
+        suitability: { kuliah: 3, gaming: 0, editing: 3, harian: 3 },
+        specs: { dpi: 8000, connection: "Wireless", grip: "Palm" },
+        details: [["Sensor", "Darkfield 8000 DPI (berfungsi di kaca)"], ["Roda Gulir", "MagSpeed + Thumb Scroll"], ["Koneksi", "Bluetooth & Logi Bolt"]]
+      },
+      {
+        id: "M09", category: "mouse", brand: "Lamzu", year: 2024, name: "Lamzu Atlantis Mini Pro", price: 1650,
+        tagline: "Lekukan sisi agresif untuk kontrol stabil pada genggaman claw maupun fingertip.",
+        suitability: { kuliah: 0, gaming: 3, editing: 1, harian: 1 },
+        specs: { dpi: 26000, connection: "Wireless", grip: "Fingertip" },
+        details: [["Sensor", "PixArt PAW3395 26000 DPI"], ["Bobot", "51 gram"], ["Switch", "Huano Blue Shell Pink Dot"]]
+      },
+      {
+        id: "M10", category: "mouse", brand: "Razer", year: 2024, name: "Razer Viper V3 Pro", price: 2250,
+        tagline: "Mouse esports simetris flagship dengan bobot 54 gram dan sensor generasi kedua.",
+        suitability: { kuliah: 0, gaming: 3, editing: 1, harian: 1 },
+        specs: { dpi: 35000, connection: "Wireless", grip: "Claw" },
+        details: [["Sensor", "Focus Pro 35K Optical Gen-2"], ["Bobot", "54 gram"], ["Polling Rate", "8000 Hz HyperPolling"]]
+      },
+      {
+        id: "M11", category: "mouse", brand: "Logitech", year: 2024, name: "Logitech G Pro X Superlight 2", price: 2400,
+        tagline: "Pilihan utama atlet esports dengan switch hybrid optik-mekanikal Lightforce.",
+        suitability: { kuliah: 0, gaming: 3, editing: 1, harian: 1 },
+        specs: { dpi: 44000, connection: "Wireless", grip: "Claw" },
+        details: [["Sensor", "HERO 2 hingga 44000 DPI"], ["Bobot", "60 gram"], ["Polling Rate", "Hingga 8000 Hz"]]
+      },
+      {
+        id: "M12", category: "mouse", brand: "Razer", year: 2024, name: "Razer DeathAdder V3 Pro", price: 2450,
+        tagline: "Ergonomi ukuran penuh nirkabel tanpa kompromi performa untuk tangan sedang-besar.",
+        suitability: { kuliah: 1, gaming: 3, editing: 2, harian: 1 },
+        specs: { dpi: 30000, connection: "Wireless", grip: "Palm" },
+        details: [["Sensor", "Focus Pro 30K Optical"], ["Bobot", "63 gram"], ["Baterai", "Hingga 90 jam"]]
+      },
+      {
+        id: "M13", category: "mouse", brand: "Fantech", year: 2024, name: "Fantech Aria XD7", price: 590,
+        tagline: "Bentuk telur ergonomis ringan dengan sensor akurat dan koneksi tri-mode fleksibel.",
+        suitability: { kuliah: 1, gaming: 3, editing: 1, harian: 2 },
+        specs: { dpi: 26000, connection: "Wireless", grip: "Claw" },
+        details: [["Sensor", "PixArt PAW3395 26000 DPI"], ["Bobot", "59 gram"], ["Koneksi", "2.4GHz, Bluetooth, & USB-C"]]
+      },
+      {
+        id: "M14", category: "mouse", brand: "Logitech", year: 2024, name: "Logitech G502 X", price: 960,
+        tagline: "Mouse gaming klasik dengan tombol yang dapat disesuaikan dan switch optik-mekanikal.",
+        suitability: { kuliah: 1, gaming: 3, editing: 2, harian: 2 },
+        specs: { dpi: 25600, connection: "Kabel", grip: "Palm" },
+        details: [["Sensor", "HERO 25K DPI"], ["Switch", "Lightforce Optical-Mechanical"], ["Koneksi", "USB Kabel"]]
+      },
+      {
+        id: "M15", category: "mouse", brand: "Pulsar", year: 2024, name: "Pulsar Xlite V3 eS", price: 1750,
+        tagline: "Mouse ergonomis tangan kanan dengan layar OLED bawaan untuk mengatur parameter langsung.",
+        suitability: { kuliah: 1, gaming: 3, editing: 2, harian: 1 },
+        specs: { dpi: 32000, connection: "Wireless", grip: "Palm" },
+        details: [["Sensor", "PAW3395 32000 DPI"], ["Bobot", "65 gram"], ["Fitur", "OLED Display onboard"]]
+      },
+      {
+        id: "M16", category: "mouse", brand: "Lamzu", year: 2024, name: "Lamzu Maya X", price: 1850,
+        tagline: "Mouse simetris ukuran menengah dengan bobot ringan 47 gram untuk pergerakan gesit.",
+        suitability: { kuliah: 0, gaming: 3, editing: 1, harian: 1 },
+        specs: { dpi: 32000, connection: "Wireless", grip: "Claw" },
+        details: [["Sensor", "PixArt PAW3950 32000 DPI"], ["Bobot", "47 gram"], ["Polling Rate", "Hingga 8000 Hz"]]
+      },
+      {
+        id: "M17", category: "mouse", brand: "Razer", year: 2024, name: "Razer Cobra Pro", price: 1950,
+        tagline: "Mouse simetris nirkabel dengan pencahayaan bawah bodi dan switch optik gen-3.",
+        suitability: { kuliah: 1, gaming: 3, editing: 2, harian: 2 },
+        specs: { dpi: 30000, connection: "Wireless", grip: "Fingertip" },
+        details: [["Sensor", "Focus Pro 30K Optical"], ["Tombol", "8 tombol + 10-zone Chroma"], ["Koneksi", "HyperSpeed Wireless, Bluetooth, USB-C"]]
+      },
+      {
+        id: "M18", category: "mouse", brand: "Pulsar", year: 2024, name: "Pulsar Feinmann F01", price: 2350,
+        tagline: "Rangka magnesium ringan dengan bentuk ergonomis dan presisi sensor tingkat tinggi.",
+        suitability: { kuliah: 1, gaming: 3, editing: 2, harian: 1 },
+        specs: { dpi: 32000, connection: "Wireless", grip: "Palm" },
+        details: [["Sensor", "PAW3395 32000 DPI"], ["Material", "Magnesium Alloy"], ["Koneksi", "2.4GHz Wireless & USB-C"]]
+      },
+      {
+        id: "M19", category: "mouse", brand: "Logitech", year: 2024, name: "Logitech MX Anywhere 3S", price: 1150,
+        tagline: "Mouse ringkas portabel dengan klik hening dan pelacakan presisi di berbagai permukaan.",
+        suitability: { kuliah: 3, gaming: 0, editing: 2, harian: 3 },
+        specs: { dpi: 8000, connection: "Wireless", grip: "Fingertip" },
+        details: [["Sensor", "Darkfield 8000 DPI"], ["Akustik", "Quiet Clicks"], ["Koneksi", "Bluetooth & Logi Bolt"]]
+      },
+      {
+        id: "M20", category: "mouse", brand: "Fantech", year: 2024, name: "Fantech Rhasta II G13", price: 190,
+        tagline: "Mouse kabel ekonomis dengan pengaturan DPI praktis untuk penggunaan sehari-hari.",
+        suitability: { kuliah: 2, gaming: 1, editing: 0, harian: 3 },
+        specs: { dpi: 3600, connection: "Kabel", grip: "Palm" },
+        details: [["Sensor", "Optik hingga 3600 DPI"], ["Koneksi", "USB Kabel"], ["Desain", "Ergonomis harian"]]
+      },
+      {
+        id: "M21", category: "mouse", brand: "Logitech", year: 2025, name: "Logitech MX Master 4", price: 1800,
+        tagline: "Mouse produktivitas ergonomis untuk navigasi dan pekerjaan multi-aplikasi.",
+        suitability: { kuliah: 2, gaming: 0, editing: 3, harian: 3 },
+        specs: { dpi: 8000, connection: "Wireless", grip: "Palm" },
+        details: [["Sensor", "Presisi tinggi hingga 8000 DPI (referensi)"], ["Fitur", "Tombol produktivitas dan scroll"], ["Koneksi", "Bluetooth / receiver (referensi)"]]
+      }
+    ];
+
+    const USAGE_PROFILES = [
+      { key: "kuliah", label: "Kuliah & Perkantoran", desc: "Pengolahan dokumen, rapat daring, mobilitas, dan multitasking harian" },
+      { key: "gaming", label: "Gaming", desc: "Menjalankan gim kompetitif maupun grafis tinggi dengan latensi rendah" },
+      { key: "editing", label: "Editing & Desain", desc: "Penyuntingan foto, video, warna akurat, dan produksi konten kreatif" },
+      { key: "harian", label: "Penggunaan Harian", desc: "Penjelajahan web, media sosial, hiburan, dan kenyamanan penggunaan umum" }
+    ];
+
+    const CATEGORY_CONFIG = {
+      laptop: {
+        label: "Laptop",
+        desc: "Komputer portabel untuk produktivitas, gim, dan kreasi konten",
+        attributes: [
+          { key: "budget", label: "Batas Anggaran", ruleType: "max", maxDomain: 35000, options: [[10000, "Maksimal Rp 10 jt"], [20000, "Maksimal Rp 20 jt"], [35000, "Maksimal Rp 35 jt"]] },
+          { key: "ram", label: "Kapasitas RAM", ruleType: "min", maxDomain: 32, options: [[8, "Minimal 8 GB"], [16, "Minimal 16 GB"], [32, "Minimal 32 GB"]] },
+          { key: "storage", label: "Kapasitas Penyimpanan", ruleType: "min", maxDomain: 1024, options: [[256, "Minimal 256 GB"], [512, "Minimal 512 GB"], [1024, "Minimal 1 TB"]] },
+          { key: "processor", label: "Keluarga Prosesor", ruleType: "exact", options: [["Intel", "Intel"], ["AMD", "AMD Ryzen"], ["Apple", "Apple Silicon"]] }
+        ]
+      },
+      phone: {
+        label: "Handphone",
+        desc: "Ponsel pintar dari kelas terjangkau hingga perangkat flagship",
+        attributes: [
+          { key: "budget", label: "Batas Anggaran", ruleType: "max", maxDomain: 18000, options: [[3000, "Maksimal Rp 3 jt"], [6000, "Maksimal Rp 6 jt"], [12500, "Maksimal Rp 12,5 jt"], [18000, "Maksimal Rp 18 jt"]] },
+          { key: "ram", label: "Kapasitas RAM", ruleType: "min", maxDomain: 16, options: [[6, "Minimal 6 GB"], [8, "Minimal 8 GB"], [12, "Minimal 12 GB"], [16, "Minimal 16 GB"]] },
+          { key: "storage", label: "Memori Internal", ruleType: "min", maxDomain: 512, options: [[128, "Minimal 128 GB"], [256, "Minimal 256 GB"], [512, "Minimal 512 GB"]] },
+          { key: "chipset", label: "Chipset Utama", ruleType: "exact", options: [["Snapdragon", "Snapdragon"], ["MediaTek", "MediaTek"], ["Apple", "Apple A-Series"], ["Lainnya", "Exynos / Tensor"]] }
+        ]
+      },
+      keyboard: {
+        label: "Keyboard",
+        desc: "Papan ketik membran maupun mekanikal dengan berbagai tata letak",
+        attributes: [
+          { key: "budget", label: "Batas Anggaran", ruleType: "max", maxDomain: 3500, options: [[500, "Maksimal Rp 500 rb"], [1500, "Maksimal Rp 1,5 jt"], [3500, "Maksimal Rp 3,5 jt"]] },
+          { key: "switchType", label: "Karakter Switch", ruleType: "exact", options: [["Linear", "Linear"], ["Tactile", "Tactile"], ["Clicky", "Clicky"], ["Membran", "Membran"]] },
+          { key: "layout", label: "Ukuran Layout", ruleType: "exact", options: [["Full", "Full Size (100%)"], ["TKL", "Tenkeyless (TKL)"], ["75%", "Compact 75%"], ["60%", "Compact 60%"]] },
+          { key: "connection", label: "Mode Koneksi", ruleType: "exact", options: [["Kabel", "Kabel (Wired)"], ["Wireless", "Nirkabel (Wireless)"]] }
+        ]
+      },
+      mouse: {
+        label: "Mouse",
+        desc: "Tetikus ergonomis untuk kerja presisi maupun olahraga elektronik",
+        attributes: [
+          { key: "budget", label: "Batas Anggaran", ruleType: "max", maxDomain: 2500, options: [[500, "Maksimal Rp 500 rb"], [1600, "Maksimal Rp 1,6 jt"], [2500, "Maksimal Rp 2,5 jt"]] },
+          { key: "dpi", label: "Sensitivitas Sensor", ruleType: "min", maxDomain: 44000, options: [[1000, "Minimal 1.000 DPI"], [8000, "Minimal 8.000 DPI"], [12000, "Minimal 12.000 DPI"], [26000, "Minimal 26.000 DPI"]] },
+          { key: "connection", label: "Mode Koneksi", ruleType: "exact", options: [["Kabel", "Kabel (Wired)"], ["Wireless", "Nirkabel (Wireless)"]] },
+          { key: "grip", label: "Gaya Genggaman", ruleType: "exact", options: [["Palm", "Palm Grip"], ["Claw", "Claw Grip"], ["Fingertip", "Fingertip Grip"]] }
+        ]
+      }
+    };
+
+    const TEST_SCENARIOS = [
+      {
+        code: "UJI-01",
+        name: "Laptop Kuliah Hemat dengan RAM Besar & Tie-Breaker Efisiensi Biaya",
+        cat: "laptop", need: "kuliah", spec: { budget: 0, ram: 1, storage: 1 }, weights: { budget: 2, ram: 2, storage: 1 },
+        expectedTopId: "L03",
+        expected: "HP 14 Ryzen 5 (L03, Rp 8,5 jt) menempati peringkat #1 di atas ASUS Vivobook 14 (L04, Rp 9,5 jt) karena utilitas efisiensi anggaran lebih tinggi."
+      },
+      {
+        code: "UJI-02",
+        name: "Laptop Editing Flagship Apple dengan Bobot Prosesor Sangat Penting (w=3)",
+        cat: "laptop", need: "editing", spec: { budget: 2, ram: 1, processor: 2 }, weights: { processor: 3 },
+        expectedTopId: "L20",
+        expected: "MacBook Pro 16 M4 Max (L20) menempati peringkat #1 (> 97%), diikuti MacBook Air M3 (L08), MacBook Air 15 M4 (L17), dan MacBook Pro 14 M4 (L10)."
+      },
+      {
+        code: "UJI-03",
+        name: "Handphone Gaming Chipset Snapdragon",
+        cat: "phone", need: "gaming", spec: { ram: 2, chipset: 0 }, weights: { ram: 2, chipset: 2 },
+        expectedTopId: "P09",
+        expected: "ASUS ROG Phone 8 (P09, RAM 16 GB) menempati peringkat #1 di atas Samsung Galaxy S24 Ultra (P11, RAM 12 GB) berkat bonus marginal benefit RAM."
+      },
+      {
+        code: "UJI-04",
+        name: "Kombinasi Terlalu Ketat (Fallback Alternatif Terdekat)",
+        cat: "laptop", need: "gaming", spec: { budget: 0, ram: 2, processor: 2 }, weights: { budget: 3, ram: 2, processor: 2 },
+        expectedTopId: "L08",
+        expected: "Tidak ada laptop Apple RAM 32 GB <= Rp 10 jt; fallback aktif mengurutkan alternatif terdekat berdasarkan utilitas MAUT dengan MacBook Air M3 (L08) di posisi teratas."
+      },
+      {
+        code: "UJI-05",
+        name: "Pengurutan Harga Termahal ke Termurah pada Kategori Mouse (Kriteria Koneksi Nirkabel)",
+        cat: "mouse", need: "any", spec: { connection: 1 }, weights: { connection: 1 }, sort: "price_desc",
+        expectedTopId: "M12",
+        expected: "Seluruh kandidat kategori mouse diurutkan berdasarkan harga menurun (dimulai Razer DeathAdder V3 Pro M12 Rp 2,45 jt hingga Fantech Rhasta II G13 M20 Rp 190 rb); koneksi nirkabel dihitung sebagai kriteria skor, bukan filter keras."
+      }
+    ];
+
+    const STORAGE_KEYS = {
+      favorites: "speklab_favorites_v2",
+      lastSearch: "speklab_last_search_v2",
+      history: "speklab_recommendation_history_v2",
+      theme: "speklab-theme"
+    };
+
+    function loadStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function saveStorage(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {
+        // Abaikan jika penyimpanan lokal dibatasi peramban
+      }
+    }
+
+    const appState = {
+      view: "wizard",
+      category: null,
+      usage: null,
+      selectedSpecs: {},
+      specWeights: {},
+      sortBy: "utility_desc",
+      step: 1,
+      activeModalId: null,
+      activeModalGeneral: false,
+      compareIds: [],
+      showCompareModal: false,
+      lastFocusedEl: null,
+      favorites: loadStorage(STORAGE_KEYS.favorites, []),
+      lastSearch: loadStorage(STORAGE_KEYS.lastSearch, null),
+      recommendationHistory: loadStorage(STORAGE_KEYS.history, []),
+      catalogFilter: {
+        query: "",
+        category: "all",
+        brand: "all",
+        sort: "year_desc"
+      }
+    };
+
+    function showToast(msg) {
+      const existing = document.getElementById("toastBanner");
+      if (existing) existing.remove();
+      const el = document.createElement("div");
+      el.id = "toastBanner";
+      el.className = "banner-toast";
+      el.setAttribute("role", "status");
+      el.setAttribute("aria-live", "polite");
+      el.textContent = msg;
+      document.body.appendChild(el);
+      setTimeout(() => {
+        if (el.parentNode) el.remove();
+      }, 2600);
+    }
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, ch => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[ch]));
+    }
+
+    function formatRupiah(thousandRupiah) {
+      if (thousandRupiah >= 1000) {
+        return "Rp " + (thousandRupiah / 1000).toLocaleString("id-ID", { maximumFractionDigits: 2 }) + " jt";
+      }
+      return "Rp " + thousandRupiah + " rb";
+    }
+
+    function formatSpecValue(key, rawVal) {
+      if (rawVal === undefined || rawVal === null || rawVal === "") return "-";
+      if (key === "budget") return formatRupiah(rawVal);
+      if (key === "ram") return rawVal + " GB";
+      if (key === "storage") return rawVal >= 1024 ? (rawVal / 1024) + " TB" : rawVal + " GB";
+      if (key === "dpi") return Number(rawVal).toLocaleString("id-ID") + " DPI";
+      return String(rawVal);
+    }
+
+    function getSpecLabel(key) {
+      return SPEC_LABELS[key] || key.replace(/([A-Z])/g, " $1").replace(/^./, s => s.toUpperCase());
+    }
+
+    function getItemValue(item, key) {
+      if (key === "budget") return item.price;
+      if (key === "brand") return item.brand;
+      return item.specs[key];
+    }
+
+    function getCategoryBrands(categoryKey) {
+      return [...new Set(
+        PRODUCT_DATABASE
+          .filter(p => p.category === categoryKey)
+          .map(p => p.brand)
+      )].sort();
+    }
+
+    function getReadableCriteriaLabels(categoryKey, selectedSpecs, specWeights) {
+      const labels = [];
+      const cfg = CATEGORY_CONFIG[categoryKey];
+      if (Array.isArray(selectedSpecs.brand) && selectedSpecs.brand.length > 0) {
+        labels.push("Merek: " + selectedSpecs.brand.join(" / "));
+      }
+      if (cfg) {
+        cfg.attributes.forEach(attr => {
+          const idx = selectedSpecs[attr.key];
+          if (idx !== undefined && idx !== null && attr.options[idx]) {
+            const w = specWeights[attr.key] || 1;
+            labels.push(`${attr.label}: ${attr.options[idx][1]} (bobot ${w})`);
+          }
+        });
+      }
+      return labels;
+    }
+
+    function evaluateProduct(item, overrideContext = null) {
+      const usageCtx = overrideContext ? overrideContext.usage : appState.usage;
+      const specsCtx = overrideContext ? overrideContext.selectedSpecs : appState.selectedSpecs;
+      const weightsCtx = overrideContext ? overrideContext.specWeights : appState.specWeights;
+
+      const config = CATEGORY_CONFIG[item.category];
+      const breakdown = [];
+      const mismatches = [];
+
+      if (usageCtx && usageCtx !== "any") {
+        const profileObj = USAGE_PROFILES.find(p => p.key === usageCtx);
+        const rawLevel = item.suitability[usageCtx] || 0;
+        const utility = rawLevel / 3;
+        breakdown.push({
+          criterion: "Kebutuhan: " + (profileObj ? profileObj.label : usageCtx),
+          weight: 2,
+          utility,
+          status: rawLevel >= 2 ? `Sangat relevan (${rawLevel}/3)` : `Kurang optimal (${rawLevel}/3)`
+        });
+        if (rawLevel < 2 && profileObj) {
+          mismatches.push(`kesesuaian ${profileObj.label} ${rawLevel}/3`);
+        }
+      }
+
+      if (config) {
+        config.attributes.forEach(attr => {
+          const optIndex = specsCtx[attr.key];
+          if (optIndex === undefined || optIndex === null || !attr.options[optIndex]) return;
+
+          const [targetVal, targetLabel] = attr.options[optIndex];
+          const actualVal = getItemValue(item, attr.key);
+          const userWeight = weightsCtx[attr.key] || 1;
+          let utility = 0;
+          let statusText = "";
+
+          if (actualVal === undefined || actualVal === null) {
+            utility = 0;
+            statusText = "Data atribut tidak tersedia";
+            mismatches.push(`${attr.label} tidak tersedia (diminta ${targetLabel})`);
+          } else if (attr.ruleType === "exact") {
+            utility = actualVal === targetVal ? 1.0 : 0.0;
+            statusText = utility === 1 ? `Sesuai eksak (${actualVal})` : `Berbeda (${actualVal}, diminta ${targetLabel})`;
+            if (utility < 1) mismatches.push(`${attr.label} ${actualVal} (diminta ${targetLabel})`);
+          } else if (attr.ruleType === "min") {
+            if (actualVal >= targetVal) {
+              const domainMax = Math.max(attr.maxDomain || targetVal, actualVal);
+              const span = domainMax - targetVal;
+              const marginalBonus = span > 0 ? ((actualVal - targetVal) / span) * 0.15 : 0.15;
+              utility = Math.min(1.0, 0.85 + marginalBonus);
+              statusText = actualVal > targetVal
+                ? `Melampaui target (${formatSpecValue(attr.key, actualVal)} > ${targetLabel})`
+                : `Memenuhi target (${formatSpecValue(attr.key, actualVal)})`;
+            } else {
+              utility = (actualVal / targetVal) * 0.55;
+              statusText = `Di bawah target (${formatSpecValue(attr.key, actualVal)})`;
+              mismatches.push(`${attr.label} ${formatSpecValue(attr.key, actualVal)} (diminta ${targetLabel})`);
+            }
+          } else if (attr.ruleType === "max") {
+            if (actualVal <= targetVal) {
+              const savingRatio = targetVal > 0 ? (targetVal - actualVal) / targetVal : 0;
+              utility = Math.min(1.0, 0.85 + (savingRatio * 0.15));
+              statusText = actualVal < targetVal
+                ? `Lebih hemat (${formatRupiah(actualVal)} dari batas ${targetLabel})`
+                : `Pas batas anggaran (${formatRupiah(actualVal)})`;
+            } else {
+              const overRatio = (actualVal - targetVal) / targetVal;
+              utility = Math.max(0, 0.55 * (1 - overRatio * 1.5));
+              statusText = `Melebihi anggaran (${formatRupiah(actualVal)})`;
+              mismatches.push(`harga ${formatRupiah(actualVal)} (batas ${targetLabel})`);
+            }
+          }
+
+          breakdown.push({
+            criterion: attr.label,
+            weight: userWeight,
+            utility,
+            status: statusText
+          });
+        });
+      }
+
+      if (breakdown.length === 0) {
+        const avgGeneral = Object.values(item.suitability).reduce((acc, v) => acc + v, 0) / 12;
+        breakdown.push({
+          criterion: "Kesesuaian Umum Lintas Skenario",
+          weight: 1,
+          utility: avgGeneral,
+          status: "Evaluasi umum tanpa batasan spesifik"
+        });
+      }
+
+      const totalWeight = breakdown.reduce((sum, b) => sum + b.weight, 0);
+      const weightedSum = breakdown.reduce((sum, b) => sum + (b.weight * b.utility), 0);
+      const finalScore = Number(((weightedSum / totalWeight) * 100).toFixed(1));
+
+      return {
+        item,
+        breakdown,
+        mismatches,
+        score: finalScore,
+        isExactMatch: mismatches.length === 0
+      };
+    }
+
+    function buildRecommendationReason(evalResult, usageKey = appState.usage) {
+      const usageObj = USAGE_PROFILES.find(p => p.key === usageKey);
+      if (evalResult.isExactMatch) {
+        if (usageObj) {
+          return `Memenuhi seluruh batasan spesifikasi yang dipilih dan selaras untuk kebutuhan ${usageObj.label.toLowerCase()}.`;
+        }
+        return "Memenuhi seluruh kriteria spesifikasi yang dipilih secara optimal.";
+      }
+      if (evalResult.mismatches.length > 0) {
+        return `Alternatif terdekat berdasarkan utilitas MAUT, dengan catatan: ${evalResult.mismatches.join("; ")}.`;
+      }
+      return "Direkomendasikan berdasarkan keseimbangan spesifikasi teknis dan kesesuaian umum.";
+    }
+
+    function getRankedRecommendations(overrideContext = null) {
+      const ctx = overrideContext || {
+        category: appState.category,
+        usage: appState.usage,
+        selectedSpecs: appState.selectedSpecs,
+        specWeights: appState.specWeights,
+        sortBy: appState.sortBy
+      };
+
+      const selectedBrands = Array.isArray(ctx.selectedSpecs.brand) ? ctx.selectedSpecs.brand : [];
+      const hasBrandConstraint = selectedBrands.length > 0;
+
+      let candidates = PRODUCT_DATABASE.filter(item => item.category === ctx.category);
+      if (hasBrandConstraint) {
+        candidates = candidates.filter(item => selectedBrands.includes(item.brand));
+      }
+
+      const evaluated = candidates.map(item => evaluateProduct(item, ctx));
+      const hasExact = evaluated.some(r => r.isExactMatch);
+
+      evaluated.sort((a, b) => {
+        if (ctx.sortBy === "price_asc") return a.item.price - b.item.price;
+        if (ctx.sortBy === "price_desc") return b.item.price - a.item.price;
+        if (a.isExactMatch !== b.isExactMatch) return a.isExactMatch ? -1 : 1;
+        if (b.score !== a.score) return b.score - a.score;
+        return a.item.price - b.item.price;
+      });
+
+      return {
+        results: evaluated,
+        hasExact,
+        hasBrandConstraint,
+        selectedBrands
+      };
+    }
+
+    function getPreferenceSignature(ctx) {
+      const cleanSpecs = {};
+      Object.keys(ctx.selectedSpecs || {}).sort().forEach(k => {
+        const val = ctx.selectedSpecs[k];
+        if (val !== undefined && val !== null) {
+          cleanSpecs[k] = Array.isArray(val) ? [...val].sort() : val;
+        }
+      });
+      const cleanWeights = {};
+      Object.keys(ctx.specWeights || {}).sort().forEach(k => {
+        cleanWeights[k] = ctx.specWeights[k];
+      });
+      return JSON.stringify({
+        category: ctx.category,
+        usage: ctx.usage || "any",
+        selectedSpecs: cleanSpecs,
+        specWeights: cleanWeights
+      });
+    }
+
+    function recordRecommendationHistory(results, ctx) {
+      if (!Array.isArray(results) || results.length === 0 || !ctx.category) return;
+
+      const signature = getPreferenceSignature(ctx);
+      const fullContextJson = JSON.stringify({
+        category: ctx.category,
+        usage: ctx.usage || "any",
+        selectedSpecs: ctx.selectedSpecs || {},
+        specWeights: ctx.specWeights || {},
+        sortBy: ctx.sortBy || "utility_desc"
+      });
+
+      const existingIdx = appState.recommendationHistory.findIndex(e => e.signature === signature);
+      if (existingIdx !== -1) {
+        appState.recommendationHistory[existingIdx].createdAt = new Date().toISOString();
+        appState.recommendationHistory[existingIdx].contextKey = fullContextJson;
+        appState.recommendationHistory[existingIdx].top = results.slice(0, 3).map(r => ({
+          id: r.item.id, name: r.item.name, brand: r.item.brand, price: r.item.price, score: r.score
+        }));
+        const [updated] = appState.recommendationHistory.splice(existingIdx, 1);
+        appState.recommendationHistory.unshift(updated);
+        saveStorage(STORAGE_KEYS.history, appState.recommendationHistory);
+        return;
+      }
+
+      const catLabel = CATEGORY_CONFIG[ctx.category]?.label || ctx.category;
+      const usageLabel = ctx.usage && ctx.usage !== "any"
+        ? (USAGE_PROFILES.find(p => p.key === ctx.usage)?.label || ctx.usage)
+        : "Semua Kebutuhan";
+
+      const criteriaLabels = getReadableCriteriaLabels(ctx.category, ctx.selectedSpecs || {}, ctx.specWeights || {});
+      const top = results.slice(0, 3).map(r => ({
+        id: r.item.id, name: r.item.name, brand: r.item.brand, price: r.item.price, score: r.score
+      }));
+
+      const entry = {
+        id: "hist_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+        createdAt: new Date().toISOString(),
+        category: catLabel,
+        usage: usageLabel,
+        signature,
+        contextKey: fullContextJson,
+        criteriaLabels,
+        count: results.length,
+        top,
+        method: "Dynamic MAUT"
+      };
+
+      appState.recommendationHistory.unshift(entry);
+      appState.recommendationHistory = appState.recommendationHistory.slice(0, 30);
+      saveStorage(STORAGE_KEYS.history, appState.recommendationHistory);
+    }
+
+    function restoreHistoryEntry(id) {
+      const entry = appState.recommendationHistory.find(e => e.id === id);
+      if (!entry) return showToast("Riwayat tidak ditemukan.");
+      let saved;
+      try {
+        saved = JSON.parse(entry.contextKey);
+      } catch (err) {
+        return showToast("Data riwayat tidak valid.");
+      }
+      appState.category = saved.category;
+      appState.usage = saved.usage || "any";
+      appState.selectedSpecs = JSON.parse(JSON.stringify(saved.selectedSpecs || {}));
+      appState.specWeights = JSON.parse(JSON.stringify(saved.specWeights || {}));
+      appState.sortBy = saved.sortBy || "utility_desc";
+      appState.step = 4;
+      appState.view = "wizard";
+      renderApp();
+      showToast("Preferensi riwayat berhasil dipulihkan.");
+    }
+
+    function clearRecommendationHistory() {
+      if (!confirm("Hapus seluruh riwayat rekomendasi yang tersimpan di peramban ini?")) return;
+      appState.recommendationHistory = [];
+      saveStorage(STORAGE_KEYS.history, []);
+      appState.view = "history";
+      renderApp();
+      showToast("Riwayat berhasil dihapus.");
+    }
+
+    function exportHistoryJSON() {
+      const blob = new Blob([JSON.stringify(appState.recommendationHistory, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "speklab-riwayat-rekomendasi.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("File riwayat JSON berhasil diunduh.");
+    }
+
+    function selectCategory(catKey) {
+      appState.category = catKey;
+      appState.selectedSpecs = {};
+      appState.specWeights = {};
+      appState.step = 2;
+      renderApp();
+    }
+
+    function selectUsage(usageKey) {
+      appState.usage = usageKey;
+      appState.step = 3;
+      renderApp();
+    }
+
+    function toggleBrandOption(brandName) {
+      if (!Array.isArray(appState.selectedSpecs.brand)) {
+        appState.selectedSpecs.brand = [];
+      }
+      const idx = appState.selectedSpecs.brand.indexOf(brandName);
+      if (idx >= 0) {
+        appState.selectedSpecs.brand.splice(idx, 1);
+        if (appState.selectedSpecs.brand.length === 0) {
+          delete appState.selectedSpecs.brand;
+        }
+      } else {
+        appState.selectedSpecs.brand.push(brandName);
+      }
+      renderSpecStep();
+    }
+
+    function clearBrandOptions() {
+      delete appState.selectedSpecs.brand;
+      renderSpecStep();
+    }
+
+    function toggleSpecOption(attrKey, optIdx) {
+      if (appState.selectedSpecs[attrKey] === optIdx) {
+        delete appState.selectedSpecs[attrKey];
+        delete appState.specWeights[attrKey];
+      } else {
+        appState.selectedSpecs[attrKey] = optIdx;
+        if (!appState.specWeights[attrKey]) {
+          appState.specWeights[attrKey] = 1;
+        }
+      }
+      renderSpecStep();
+    }
+
+    function setCriterionWeight(attrKey, weightVal) {
+      if (appState.selectedSpecs[attrKey] === undefined || appState.selectedSpecs[attrKey] === null) {
+        showToast("Pilih opsi spesifikasi terlebih dahulu sebelum mengatur bobot.");
+        return;
+      }
+      appState.specWeights[attrKey] = weightVal;
+      renderSpecStep();
+    }
+
+    function goToResults() {
+      if (!appState.usage) appState.usage = "any";
+      appState.step = 4;
+      appState.view = "wizard";
+
+      const ctx = {
+        category: appState.category,
+        usage: appState.usage,
+        selectedSpecs: JSON.parse(JSON.stringify(appState.selectedSpecs)),
+        specWeights: JSON.parse(JSON.stringify(appState.specWeights)),
+        sortBy: appState.sortBy
+      };
+
+      appState.lastSearch = {
+        ...ctx,
+        timestamp: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
+      };
+      saveStorage(STORAGE_KEYS.lastSearch, appState.lastSearch);
+
+      const { results } = getRankedRecommendations(ctx);
+      recordRecommendationHistory(results, ctx);
+      renderApp();
+    }
+
+    function restoreLastSearch() {
+      if (!appState.lastSearch) return;
+      appState.category = appState.lastSearch.category;
+      appState.usage = appState.lastSearch.usage;
+      appState.selectedSpecs = JSON.parse(JSON.stringify(appState.lastSearch.selectedSpecs || {}));
+      appState.specWeights = JSON.parse(JSON.stringify(appState.lastSearch.specWeights || {}));
+      appState.sortBy = appState.lastSearch.sortBy || "utility_desc";
+      appState.step = 4;
+      appState.view = "wizard";
+      renderApp();
+    }
+
+    function toggleFavorite(itemId) {
+      const idx = appState.favorites.indexOf(itemId);
+      if (idx >= 0) {
+        appState.favorites.splice(idx, 1);
+        showToast("Dihapus dari daftar favorit");
+      } else {
+        appState.favorites.push(itemId);
+        showToast("Disimpan ke daftar favorit");
+      }
+      saveStorage(STORAGE_KEYS.favorites, appState.favorites);
+      renderApp();
+    }
+
+    function toggleCompare(itemId) {
+      const item = PRODUCT_DATABASE.find(p => p.id === itemId);
+      if (!item) return;
+
+      const idx = appState.compareIds.indexOf(itemId);
+      if (idx >= 0) {
+        appState.compareIds.splice(idx, 1);
+        renderApp();
+        return;
+      }
+
+      if (appState.compareIds.length > 0) {
+        const firstItem = PRODUCT_DATABASE.find(p => p.id === appState.compareIds[0]);
+        if (firstItem && firstItem.category !== item.category) {
+          const catName = CATEGORY_CONFIG[firstItem.category]?.label || firstItem.category;
+          showToast(`Perbandingan hanya bisa antar perangkat dalam kategori yang sama (${catName}).`);
+          return;
+        }
+      }
+
+      if (appState.compareIds.length >= 3) {
+        showToast("Maksimal 3 perangkat dapat dibandingkan sekaligus");
+        return;
+      }
+
+      appState.compareIds.push(itemId);
+      renderApp();
+    }
+
+    function clearCompare() {
+      appState.compareIds = [];
+      appState.showCompareModal = false;
+      renderApp();
+    }
+
+    function openCompareModal() {
+      const validItems = appState.compareIds
+        .map(id => PRODUCT_DATABASE.find(p => p.id === id))
+        .filter(Boolean);
+      if (validItems.length < 2) {
+        showToast("Pilih minimal 2 perangkat dalam kategori yang sama untuk membandingkan.");
+        return;
+      }
+      appState.showCompareModal = true;
+      renderModals(document.activeElement);
+    }
+
+    function runTestScenario(index) {
+      const sc = TEST_SCENARIOS[index];
+      if (!sc) return;
+      const ctx = {
+        category: sc.cat,
+        usage: sc.need,
+        selectedSpecs: JSON.parse(JSON.stringify(sc.spec || {})),
+        specWeights: JSON.parse(JSON.stringify(sc.weights || {})),
+        sortBy: sc.sort || "utility_desc"
+      };
+
+      appState.category = ctx.category;
+      appState.usage = ctx.usage;
+      appState.selectedSpecs = ctx.selectedSpecs;
+      appState.specWeights = ctx.specWeights;
+      appState.sortBy = ctx.sortBy;
+      appState.step = 4;
+      appState.view = "wizard";
+      appState.activeModalId = null;
+      appState.showCompareModal = false;
+
+      const { results } = getRankedRecommendations(ctx);
+      recordRecommendationHistory(results, ctx);
+      renderApp();
+      showToast(`Menjalankan ${sc.code}: ${sc.name}`);
+    }
+
+    function evaluateScenarioSuite() {
+      return TEST_SCENARIOS.map(sc => {
+        const ctx = {
+          category: sc.cat,
+          usage: sc.need,
+          selectedSpecs: sc.spec || {},
+          specWeights: sc.weights || {},
+          sortBy: sc.sort || "utility_desc"
+        };
+        const { results } = getRankedRecommendations(ctx);
+        const top = results[0];
+        const actualTopId = top ? top.item.id : "-";
+        const actualSummary = top
+          ? `${top.item.name} (${top.item.id}, ${top.score}%, ${formatRupiah(top.item.price)})`
+          : "Tidak ada hasil";
+        const passed = actualTopId === sc.expectedTopId;
+        return {
+          ...sc,
+          actualTopId,
+          actualSummary,
+          passed
+        };
+      });
+    }
+
+    function resetAll() {
+      appState.category = null;
+      appState.usage = null;
+      appState.selectedSpecs = {};
+      appState.specWeights = {};
+      appState.sortBy = "utility_desc";
+      appState.step = 1;
+      appState.activeModalId = null;
+      appState.activeModalGeneral = false;
+      appState.showCompareModal = false;
+      renderApp();
+    }
+
+    function openModal(itemId, options = {}) {
+      appState.lastFocusedEl = document.activeElement;
+      appState.activeModalId = itemId;
+      appState.activeModalGeneral = Boolean(options.generalMode);
+      renderModals(appState.lastFocusedEl);
+    }
+
+    function closeAllModals() {
+      appState.activeModalId = null;
+      appState.activeModalGeneral = false;
+      appState.showCompareModal = false;
+      const existing = document.getElementById("modalOverlay");
+      if (existing) existing.remove();
+      if (appState.lastFocusedEl && typeof appState.lastFocusedEl.focus === "function") {
+        appState.lastFocusedEl.focus();
+      }
+      appState.lastFocusedEl = null;
+    }
+
+    function trapFocusInModal(e, modalBox) {
+      if (e.key === "Escape") {
+        closeAllModals();
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const focusables = modalBox.querySelectorAll(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      );
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && (appState.activeModalId || appState.showCompareModal)) {
+        closeAllModals();
+      }
+    });
+
+    function renderNav() {
+      const nav = document.getElementById("navTabs");
+      if (!nav) return;
+      const favCount = appState.favorites.length;
+      nav.innerHTML = `
+        <button type="button" class="nav-tab ${appState.view === "wizard" ? "active" : ""}" onclick="appState.view='wizard'; renderApp();">Rekomendasi</button>
+        <button type="button" class="nav-tab ${appState.view === "catalog" ? "active" : ""}" onclick="appState.view='catalog'; renderApp();">Katalog Perangkat</button>
+        <button type="button" class="nav-tab ${appState.view === "favorites" ? "active" : ""}" onclick="appState.view='favorites'; renderApp();">
+          Favorit ${favCount > 0 ? `<span class="badge-count">${favCount}</span>` : ""}
+        </button>
+        <button type="button" class="nav-tab ${appState.view === "history" ? "active" : ""}" onclick="appState.view='history'; renderApp();">Riwayat</button>
+        <button type="button" class="nav-tab info-btn ${appState.view === "methodology" ? "active" : ""}" onclick="appState.view='methodology'; renderApp();">Metodologi & Uji UAS</button>
+      `;
+    }
+
+    function renderStepper() {
+      const steps = [
+        { num: 1, label: "Kategori" },
+        { num: 2, label: "Kebutuhan" },
+        { num: 3, label: "Spesifikasi & Bobot" },
+        { num: 4, label: "Hasil" }
+      ];
+
+      return `
+        <div class="stepper" role="region" aria-label="Langkah Wizard Rekomendasi">
+          ${steps.map(s => {
+            const isDone = appState.step > s.num;
+            const isActive = appState.step === s.num;
+            const disabled = s.num > 1 && !appState.category;
+            return `
+              <button type="button" class="step-pill ${isActive ? "active" : ""} ${isDone ? "done" : ""}" ${disabled ? "disabled" : ""} onclick="appState.step=${s.num}; renderApp();">
+                <span class="num">${isDone ? "✓" : s.num}</span>
+                <span>${s.label}</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function renderStep1(container) {
+      const catCounts = {};
+      PRODUCT_DATABASE.forEach(p => {
+        catCounts[p.category] = (catCounts[p.category] || 0) + 1;
+      });
+
+      container.innerHTML = `
+        <h1>Pilih kategori perangkat</h1>
+        <p class="subtitle">Sistem mengevaluasi ${PRODUCT_DATABASE.length} kandidat perangkat lintas 4 kategori menggunakan metode Dynamic Multi-Attribute Utility Theory (MAUT).</p>
+        ${renderStepper()}
+
+        ${appState.lastSearch && CATEGORY_CONFIG[appState.lastSearch.category] ? `
+          <div class="history-card">
+            <div>
+              <strong>Pencarian terakhir tersimpan</strong>
+              <div style="font-size:13px; color:var(--muted);">
+                Kategori ${CATEGORY_CONFIG[appState.lastSearch.category].label} · Pukul ${escapeHTML(appState.lastSearch.timestamp)}
+              </div>
+            </div>
+            <button type="button" class="btn-secondary" onclick="restoreLastSearch()">Pulihkan Hasil Terakhir</button>
+          </div>
+        ` : ""}
+
+        <div class="choice-grid">
+          ${Object.entries(CATEGORY_CONFIG).map(([key, cfg]) => `
+            <button type="button" class="choice-card ${appState.category === key ? "selected" : ""}" aria-pressed="${appState.category === key}" onclick="selectCategory('${key}')">
+              <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+                <span class="icon-box">${ICONS[key] || ""}</span>
+                <span class="meta-pill">${catCounts[key] || 0} Kandidat</span>
+              </div>
+              <div>
+                <h2>${cfg.label}</h2>
+                <p>${cfg.desc}</p>
+              </div>
+            </button>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function renderStep2(container) {
+      const catLabel = CATEGORY_CONFIG[appState.category]?.label || "Perangkat";
+      container.innerHTML = `
+        <h1>Apa kebutuhan utama ${catLabel.toLowerCase()}?</h1>
+        <p class="subtitle">Profil kebutuhan memiliki bobot dasar tinggi (w = 2.0) dalam perhitungan utilitas perangkat.</p>
+        ${renderStepper()}
+        <div class="choice-grid">
+          ${USAGE_PROFILES.map(p => `
+            <button type="button" class="choice-card ${appState.usage === p.key ? "selected" : ""}" aria-pressed="${appState.usage === p.key}" onclick="selectUsage('${p.key}')">
+              <div>
+                <h2>${p.label}</h2>
+                <p>${p.desc}</p>
+              </div>
+            </button>
+          `).join("")}
+        </div>
+        <div class="action-bar">
+          <button type="button" class="btn-secondary" onclick="appState.step=1; renderApp();">Kembali</button>
+          <button type="button" class="btn-secondary" onclick="selectUsage('any')">Lewati / Semua Kebutuhan</button>
+        </div>
+      `;
+    }
+
+    function renderStep3(container) {
+      const catLabel = CATEGORY_CONFIG[appState.category]?.label || "Perangkat";
+      container.innerHTML = `
+        <h1>Sesuaikan spesifikasi & bobot prioritas ${catLabel.toLowerCase()}</h1>
+        <p class="subtitle">Pilih merek favorit (filter ketat) dan spesifikasi teknis yang diinginkan, lalu atur bobot prioritas pada spesifikasi yang sudah Anda pilih.</p>
+        ${renderStepper()}
+        <div id="specPanels"></div>
+        <div class="action-bar">
+          <button type="button" class="btn-secondary" onclick="appState.step=2; renderApp();">Kembali</button>
+          <button type="button" class="btn-primary" onclick="goToResults()">Lihat Rekomendasi</button>
+        </div>
+      `;
+      renderSpecStep();
+    }
+
+    function renderWeightControls(attrKey, isEnabled) {
+      const currentW = appState.specWeights[attrKey] || 1;
+      const levels = [
+        [1, "Biasa (1)"],
+        [2, "Penting (2)"],
+        [3, "Sangat Penting (3)"]
+      ];
+      return `
+        <div class="weight-selector ${isEnabled ? "" : "is-disabled"}" role="group" aria-label="Bobot prioritas ${getSpecLabel(attrKey)}">
+          <span class="weight-label">${isEnabled ? "Prioritas:" : "Pilih opsi dulu:"}</span>
+          ${levels.map(([w, lbl]) => `
+            <button type="button" class="weight-btn ${currentW === w ? "active" : ""}" aria-pressed="${currentW === w}" ${isEnabled ? "" : "disabled"} onclick="setCriterionWeight('${attrKey}', ${w})">${lbl}</button>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function renderSpecStep() {
+      const panelsEl = document.getElementById("specPanels");
+      if (!panelsEl) return;
+      const cfg = CATEGORY_CONFIG[appState.category];
+      if (!cfg) return;
+
+      const availableBrands = getCategoryBrands(appState.category);
+      const selectedBrands = Array.isArray(appState.selectedSpecs.brand) ? appState.selectedSpecs.brand : [];
+
+      const brandPanelHtml = `
+        <div class="spec-panel">
+          <div class="spec-header">
+            <div class="spec-title-group">
+              <h2>Merek / Brand Favorit</h2>
+              <span class="spec-type">Filter Ketat · Multi-pilih</span>
+            </div>
+          </div>
+          <div class="chip-row">
+            <button type="button" class="chip ${selectedBrands.length === 0 ? "selected" : ""}" aria-pressed="${selectedBrands.length === 0}" onclick="clearBrandOptions()">Semua Merek</button>
+            ${availableBrands.map(brand => {
+              const isSel = selectedBrands.includes(brand);
+              return `<button type="button" class="chip ${isSel ? "selected" : ""}" aria-pressed="${isSel}" onclick="toggleBrandOption('${escapeHTML(brand)}')">${escapeHTML(brand)}</button>`;
+            }).join("")}
+          </div>
+          <div class="brand-hint">
+            ${selectedBrands.length > 0
+              ? `Hanya menampilkan produk dari merek: ${escapeHTML(selectedBrands.join(", "))}.`
+              : "Menampilkan kandidat dari seluruh merek yang tersedia."}
+          </div>
+        </div>
+      `;
+
+      const attrPanelsHtml = cfg.attributes.map(attr => {
+        const activeIdx = appState.selectedSpecs[attr.key];
+        const hasSelection = activeIdx !== undefined && activeIdx !== null;
+        const ruleLabel = attr.ruleType === "max" ? "Batas atas (Cost)" : attr.ruleType === "min" ? "Batas bawah (Benefit)" : "Kriteria eksak";
+        return `
+          <div class="spec-panel">
+            <div class="spec-header">
+              <div class="spec-title-group">
+                <h2>${attr.label}</h2>
+                <span class="spec-type">${ruleLabel}</span>
+              </div>
+              ${renderWeightControls(attr.key, hasSelection)}
+            </div>
+            <div class="chip-row">
+              ${attr.options.map(([, label], idx) => {
+                const isSel = activeIdx === idx;
+                return `<button type="button" class="chip ${isSel ? "selected" : ""}" aria-pressed="${isSel}" onclick="toggleSpecOption('${attr.key}', ${idx})">${escapeHTML(label)}</button>`;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      panelsEl.innerHTML = brandPanelHtml + attrPanelsHtml;
+    }
+
+    function renderProductCard(item, options = {}) {
+      const { rank = null, evalResult = null, showCategoryBadge = false, generalMode = false } = options;
+      const isFav = appState.favorites.includes(item.id);
+      const isComp = appState.compareIds.includes(item.id);
+      const specChips = Object.entries(item.specs).map(([k, v]) => `<span>${formatSpecValue(k, v)}</span>`).join("");
+      const catLabel = CATEGORY_CONFIG[item.category]?.label || item.category;
+
+      return `
+        <article class="product-card ${isComp ? "in-compare" : ""}">
+          <div class="card-top">
+            <span class="rank-badge">
+              ${rank !== null ? `Peringkat #${rank}` : (showCategoryBadge ? catLabel : item.brand)}
+            </span>
+            <div class="card-actions-top">
+              ${evalResult ? `
+                <span class="score-badge ${evalResult.isExactMatch ? "" : "partial"}">Kecocokan ${evalResult.score}%</span>
+              ` : ""}
+              <button type="button" class="icon-action-btn ${isFav ? "fav-active" : ""}" aria-label="${isFav ? `Hapus ${item.name} dari favorit` : `Simpan ${item.name} ke favorit`}" aria-pressed="${isFav}" onclick="toggleFavorite('${item.id}')">
+                ${isFav ? ICONS.starFilled : ICONS.starOutline}
+              </button>
+            </div>
+          </div>
+
+          <div class="brand-year-line">${escapeHTML(item.brand)} · Rilis ${item.year}${showCategoryBadge ? ` · ${escapeHTML(catLabel)}` : ""}</div>
+          <h2 class="product-title">${escapeHTML(item.name)}</h2>
+          <p class="tagline-text">${escapeHTML(item.tagline)}</p>
+
+          <div class="spec-tags">${specChips}</div>
+
+          ${evalResult ? `
+            <p class="reason-text">${escapeHTML(buildRecommendationReason(evalResult))}</p>
+            <div class="score-explain">
+              <strong>Kenapa perangkat ini mendapat ${evalResult.score}%?</strong>
+              <div>${evalResult.breakdown.map(b => `${escapeHTML(b.criterion)}: ${Math.round(b.utility * 100)}% (bobot ${b.weight})`).join(" · ")}</div>
+              <div style="margin-top:6px">Nilai menunjukkan kecocokan terhadap preferensi yang Anda masukkan, bukan jaminan kualitas atau akurasi mutlak produk.</div>
+            </div>
+          ` : ""}
+
+          <div class="card-footer">
+            <span class="price-tag">${formatRupiah(item.price)}</span>
+            <div class="footer-btns">
+              <button type="button" class="compare-toggle ${isComp ? "active" : ""}" aria-pressed="${isComp}" onclick="toggleCompare('${item.id}')">
+                ${isComp ? "✓ Bandingkan" : "+ Bandingkan"}
+              </button>
+              <button type="button" class="btn-secondary" onclick="openModal('${item.id}', { generalMode: ${generalMode} })">Detail</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderRecommendationHistory(container) {
+      const entries = appState.recommendationHistory || [];
+      container.innerHTML = `
+        <h1>Riwayat rekomendasi</h1>
+        <p class="subtitle">Riwayat tersimpan secara lokal di peramban ini. Data tidak dikirim ke server dan akan hilang jika data situs/peramban dibersihkan.</p>
+        <div class="data-note">Privasi: SpekLab berjalan sebagai aplikasi web sisi-klien dengan penyimpanan lokal (LocalStorage) pada perangkat/peramban yang Anda gunakan.</div>
+        ${entries.length ? `
+          <div class="action-bar">
+            <button type="button" class="btn-secondary" onclick="exportHistoryJSON()">Ekspor riwayat JSON</button>
+            <button type="button" class="btn-secondary" onclick="clearRecommendationHistory()">Hapus riwayat</button>
+          </div>
+          <div class="history-list">
+          ${entries.map(entry => {
+            const readableCriteria = Array.isArray(entry.criteriaLabels) && entry.criteriaLabels.length
+              ? entry.criteriaLabels.join(", ")
+              : "Belum ada spesifikasi tambahan";
+            return `
+              <article class="history-entry">
+                <div class="history-entry-head">
+                  <div>
+                    <h3>${escapeHTML(entry.category)} · ${escapeHTML(entry.usage)}</h3>
+                    <p>${new Date(entry.createdAt).toLocaleString("id-ID")} · ${entry.count} kandidat · ${escapeHTML(entry.method)}</p>
+                  </div>
+                  <button type="button" class="btn-secondary" onclick="restoreHistoryEntry('${entry.id}')">Gunakan ulang</button>
+                </div>
+                <div class="history-products">${entry.top.map(p => `<span>${escapeHTML(p.name)} · ${p.score}% · ${formatRupiah(p.price)}</span>`).join("")}</div>
+                <p>Preferensi tersimpan: ${escapeHTML(readableCriteria)}.</p>
+              </article>
+            `;
+          }).join("")}
+          </div>
+        ` : `<div class="empty-state"><p>Belum ada riwayat rekomendasi.</p><button type="button" class="btn-primary" onclick="appState.view='wizard'; resetAll();">Mulai rekomendasi pertama</button></div>`}
+      `;
+    }
+
+    function renderStep4(container) {
+      const { results, hasExact, hasBrandConstraint, selectedBrands } = getRankedRecommendations();
+      const catCfg = CATEGORY_CONFIG[appState.category];
+      const usageObj = USAGE_PROFILES.find(p => p.key === appState.usage);
+
+      const activeTags = [];
+      if (catCfg) activeTags.push("Kategori: " + catCfg.label);
+      if (usageObj) activeTags.push("Kebutuhan: " + usageObj.label + " (w=2)");
+      if (hasBrandConstraint) {
+        activeTags.push(`Filter Merek: ${selectedBrands.join(" / ")}`);
+      }
+      if (catCfg) {
+        catCfg.attributes.forEach(attr => {
+          const idx = appState.selectedSpecs[attr.key];
+          if (idx !== undefined && attr.options[idx]) {
+            const w = appState.specWeights[attr.key] || 1;
+            activeTags.push(`${attr.label}: ${attr.options[idx][1]} (w=${w})`);
+          }
+        });
+      }
+
+      const brandScopeText = hasBrandConstraint ? ` khusus merek ${selectedBrands.join(", ")}` : "";
+
+      container.innerHTML = `
+        <h1>Hasil rekomendasi perangkat</h1>
+        <p class="subtitle">Menampilkan ${results.length} perangkat${escapeHTML(brandScopeText)} yang diurutkan berdasarkan kecocokan preferensi melalui metode Dynamic MAUT.</p>
+        ${renderStepper()}
+
+        <section class="feature-panel">
+          <h2>Memahami hasil rekomendasi</h2>
+          <p>SpekLab menghitung skor berdasarkan preferensi, kebutuhan, dan bobot yang Anda atur. Skor tinggi berarti spesifikasi lebih cocok dengan input Anda, bukan persentase akurasi model generatif atau jaminan kualitas mutlak produk.</p>
+          <div class="feature-grid">
+            <div class="feature-tile"><strong>Best Match</strong><span>Urutan utama mengikuti skor kecocokan dari Dynamic MAUT.</span></div>
+            <div class="feature-tile"><strong>Best Value</strong><span>Bandingkan harga dan skor untuk menemukan opsi yang seimbang.</span></div>
+            <div class="feature-tile"><strong>Alternatif terdekat</strong><span>Jika filter terlalu ketat, lihat kandidat dengan kompromi yang dijelaskan.</span></div>
+          </div>
+          <div class="data-note">Catatan data: Harga dan spesifikasi dalam katalog merupakan data referensi/simulasi yang perlu diverifikasi ke situs resmi atau penjual sebelum keputusan pembelian.</div>
+        </section>
+
+        <div class="toolbar">
+          <div class="tag-list">
+            ${activeTags.map(t => `<span class="tag">${escapeHTML(t)}</span>`).join("")}
+          </div>
+          <div class="sort-group" role="group" aria-label="Urutkan hasil rekomendasi">
+            <button type="button" class="sort-btn ${appState.sortBy === "utility_desc" ? "active" : ""}" aria-pressed="${appState.sortBy === "utility_desc"}" onclick="appState.sortBy='utility_desc'; renderApp();">Skor Tertinggi</button>
+            <button type="button" class="sort-btn ${appState.sortBy === "price_asc" ? "active" : ""}" aria-pressed="${appState.sortBy === "price_asc"}" onclick="appState.sortBy='price_asc'; renderApp();">Harga Terendah</button>
+            <button type="button" class="sort-btn ${appState.sortBy === "price_desc" ? "active" : ""}" aria-pressed="${appState.sortBy === "price_desc"}" onclick="appState.sortBy='price_desc'; renderApp();">Harga Tertinggi</button>
+          </div>
+        </div>
+
+        ${!hasExact ? `
+          <div class="banner-warn" style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+            <span>
+              Tidak ditemukan kandidat${escapeHTML(brandScopeText)} yang memenuhi seluruh kriteria spesifikasi secara eksak. Sistem menampilkan alternatif terdekat${escapeHTML(brandScopeText)} berdasarkan skor utilitas MAUT.
+            </span>
+            ${hasBrandConstraint ? `
+              <button type="button" class="btn-secondary" onclick="delete appState.selectedSpecs.brand; renderApp();">
+                Tampilkan Semua Merek
+              </button>
+            ` : ""}
+          </div>
+        ` : ""}
+
+        <div class="product-grid">
+          ${results.map((res, idx) => renderProductCard(res.item, { rank: idx + 1, evalResult: res, generalMode: false })).join("")}
+        </div>
+
+        <div class="action-bar">
+          <button type="button" class="btn-secondary" onclick="appState.step=3; renderApp();">Ubah Spesifikasi & Bobot</button>
+          ${hasBrandConstraint ? `<button type="button" class="btn-secondary" onclick="delete appState.selectedSpecs.brand; renderApp();">Buka Filter Merek (Lihat Semua)</button>` : ""}
+          <button type="button" class="btn-secondary" onclick="resetAll()">Mulai Ulang</button>
+        </div>
+      `;
+    }
+
+    function getFilteredCatalogItems() {
+      const { query, category, brand, sort } = appState.catalogFilter;
+      const qLower = query.trim().toLowerCase();
+
+      const filtered = PRODUCT_DATABASE.filter(item => {
+        if (category !== "all" && item.category !== category) return false;
+        if (brand !== "all" && item.brand !== brand) return false;
+        if (qLower) {
+          const hay = `${item.name} ${item.brand} ${item.tagline}`.toLowerCase();
+          if (!hay.includes(qLower)) return false;
+        }
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        if (sort === "price_asc") return a.price - b.price;
+        if (sort === "price_desc") return b.price - a.price;
+        if (sort === "name_asc") return a.name.localeCompare(b.name);
+        return b.year - a.year || a.price - b.price;
+      });
+
+      return filtered;
+    }
+
+    function renderCatalog(container) {
+      const { query, category, brand, sort } = appState.catalogFilter;
+      const poolForBrands = category === "all"
+        ? PRODUCT_DATABASE
+        : PRODUCT_DATABASE.filter(p => p.category === category);
+      const brandOptions = [...new Set(poolForBrands.map(p => p.brand))].sort();
+      const filtered = getFilteredCatalogItems();
+
+      container.innerHTML = `
+        <h1>Katalog lengkap perangkat</h1>
+        <p class="subtitle">Jelajahi seluruh ${PRODUCT_DATABASE.length} perangkat dalam basis data, cari berdasarkan kata kunci, atau pilih minimal 2 perangkat dalam kategori yang sama untuk dibandingkan.</p>
+        <div class="data-note" style="margin-bottom:18px;">Catatan data: Spesifikasi dan harga merupakan data referensi/simulasi untuk keperluan evaluasi sistem; pastikan mengecek detail resmi sebelum pembelian.</div>
+
+        <div class="catalog-controls">
+          <input type="search" class="control-input" aria-label="Cari perangkat" placeholder="Cari nama perangkat, merek, atau fitur..." value="${escapeHTML(query)}" oninput="appState.catalogFilter.query=this.value; renderCatalogList();">
+          <select class="control-select" aria-label="Filter kategori katalog" onchange="appState.catalogFilter.category=this.value; appState.catalogFilter.brand='all'; renderApp();">
+            <option value="all" ${category === "all" ? "selected" : ""}>Semua Kategori (${PRODUCT_DATABASE.length})</option>
+            ${Object.entries(CATEGORY_CONFIG).map(([k, cfg]) => `
+              <option value="${k}" ${category === k ? "selected" : ""}>${cfg.label}</option>
+            `).join("")}
+          </select>
+          <select class="control-select" aria-label="Filter merek katalog" onchange="appState.catalogFilter.brand=this.value; renderApp();">
+            <option value="all" ${brand === "all" ? "selected" : ""}>Semua Merek</option>
+            ${brandOptions.map(b => `
+              <option value="${escapeHTML(b)}" ${brand === b ? "selected" : ""}>${escapeHTML(b)}</option>
+            `).join("")}
+          </select>
+          <select class="control-select" aria-label="Urutkan katalog" onchange="appState.catalogFilter.sort=this.value; renderApp();">
+            <option value="year_desc" ${sort === "year_desc" ? "selected" : ""}>Rilis Terbaru</option>
+            <option value="price_asc" ${sort === "price_asc" ? "selected" : ""}>Harga Terendah</option>
+            <option value="price_desc" ${sort === "price_desc" ? "selected" : ""}>Harga Tertinggi</option>
+            <option value="name_asc" ${sort === "name_asc" ? "selected" : ""}>Nama (A - Z)</option>
+          </select>
+        </div>
+
+        <div id="catalogResultMeta" style="font-size:13.5px; color:var(--muted); margin-bottom:14px;">
+          Menampilkan <strong>${filtered.length}</strong> perangkat
+        </div>
+
+        <div id="catalogGrid" class="product-grid">
+          ${filtered.length > 0
+            ? filtered.map(item => renderProductCard(item, { showCategoryBadge: true, generalMode: true })).join("")
+            : `<div class="empty-state" style="grid-column:1/-1;">Tidak ada perangkat yang sesuai dengan kata kunci atau filter katalog saat ini.</div>`
+          }
+        </div>
+      `;
+    }
+
+    function renderCatalogList() {
+      const filtered = getFilteredCatalogItems();
+      const metaEl = document.getElementById("catalogResultMeta");
+      const gridEl = document.getElementById("catalogGrid");
+      if (metaEl) metaEl.innerHTML = `Menampilkan <strong>${filtered.length}</strong> perangkat`;
+      if (gridEl) {
+        gridEl.innerHTML = filtered.length > 0
+          ? filtered.map(item => renderProductCard(item, { showCategoryBadge: true, generalMode: true })).join("")
+          : `<div class="empty-state" style="grid-column:1/-1;">Tidak ada perangkat yang sesuai dengan kata kunci atau filter katalog saat ini.</div>`;
+      }
+    }
+
+    function renderFavorites(container) {
+      const favItems = appState.favorites
+        .map(id => PRODUCT_DATABASE.find(p => p.id === id))
+        .filter(Boolean);
+
+      container.innerHTML = `
+        <h1>Daftar perangkat favorit</h1>
+        <p class="subtitle">Perangkat yang Anda tandai tersimpan secara otomatis di peramban menggunakan LocalStorage.</p>
+
+        ${favItems.length > 0 ? `
+          <div class="product-grid">
+            ${favItems.map(item => renderProductCard(item, { showCategoryBadge: true, generalMode: true })).join("")}
+          </div>
+        ` : `
+          <div class="empty-state">
+            <p style="margin:0 0 14px;">Belum ada perangkat yang disimpan ke daftar favorit.</p>
+            <button type="button" class="btn-primary" onclick="appState.view='catalog'; renderApp();">Jelajahi Katalog Perangkat</button>
+          </div>
+        `}
+      `;
+    }
+
+    function renderMethodology(container) {
+      const suiteResults = evaluateScenarioSuite();
+      const passedCount = suiteResults.filter(r => r.passed).length;
+
+      container.innerHTML = `
+        <h1>Metodologi Dynamic MAUT & Pengujian UAS</h1>
+        <p class="subtitle">Dokumentasi teknis formulasi Multi-Attribute Utility Theory (MAUT), posisi metode dalam ranah AI, identitas pengembang, dan hasil pengujian otomatis.</p>
+
+        <div class="doc-section">
+          <h2>Identitas Akademik & Sumber Data</h2>
+          <p>Pengembang: <strong>Akbar Maulana</strong> · NIM: <strong>241011401089</strong> · Kelas: <strong>05TPLE014</strong> · Program Studi: <strong>Teknik Informatika, Universitas Pamulang</strong> · Mata Kuliah: <strong>Kecerdasan Buatan (UAS)</strong>.</p>
+          <div class="data-note">Sumber & catatan data: Basis data terdiri atas ${PRODUCT_DATABASE.length} entri perangkat lintas 4 kategori (Laptop, Handphone, Keyboard, Mouse) sebagai dataset evaluasi/simulasi; harga dan spesifikasi dapat berbeda dengan penawaran toko resmi sehingga perlu diverifikasi sebelum membeli.</div>
+        </div>
+
+        <div class="feature-panel">
+          <h2>Posisi MAUT dalam Kecerdasan Buatan & Transparansi Teknologi</h2>
+          <p>Dalam literatur Kecerdasan Buatan (AI) dan Sistem Pendukung Keputusan (Decision Support System / Knowledge-Based Recommender), Dynamic MAUT merupakan pendekatan penalaran utilitas multi-kriteria yang terukur, deterministik, dan dapat diaudit langkah perhitungannya (explainable).</p>
+          <p>Sistem ini tidak menggunakan model machine learning terlatih maupun LLM/API generatif. Jika diintegrasikan dengan AI generatif di masa depan, peran AI generatif sebaiknya sebatas penjelasan bahasa alami atau ringkasan preferensi, sedangkan pemeringkatan utama tetap berlandaskan perhitungan utilitas MAUT.</p>
+        </div>
+
+        <div class="doc-section">
+          <h2>1. Formulasi Multi-Attribute Utility Theory (MAUT)</h2>
+          <p>Setiap kandidat perangkat x dievaluasi terhadap profil kebutuhan pengguna (bobot dasar w = 2) serta kriteria spesifikasi aktif yang bobotnya disesuaikan pengguna (w ∈ {1, 2, 3}).</p>
+          <div class="formula-box">U(x) = [ Σ (w_i × u_i(x)) / Σ w_i ] × 100%</div>
+          <p><strong>Fungsi Utilitas Lokal u_i(x) ∈ [0.0, 1.0]:</strong></p>
+          <ul style="margin:8px 0 0; padding-left:20px; color:var(--muted);">
+            <li><strong>Kriteria Eksak:</strong> Bernilai 1.0 jika sesuai dengan preferensi pengguna dan 0.0 jika berbeda.</li>
+            <li><strong>Kriteria Benefit (Batas Bawah RAM, Penyimpanan, DPI):</strong> Bernilai [0.85, 1.0] apabila memenuhi atau melampaui batas minimum (dengan bonus marginal menuju batas domain kategori).</li>
+            <li><strong>Kriteria Cost (Batas Anggaran Maksimum):</strong> Bernilai [0.85, 1.0] apabila harga berada di bawah atau sama dengan batas anggaran (dengan bonus efisiensi biaya).</li>
+          </ul>
+        </div>
+
+        <div class="doc-section">
+          <h2>2. Pengujian Otomatis Skenario UAS (${passedCount}/${suiteResults.length} Lulus)</h2>
+          <p>Assertion otomatis membandingkan peringkat teratas aktual (results[0].item.id) dari mesin MAUT terhadap target skenario. Klik <strong>Jalankan</strong> untuk memuat skenario ke layar hasil rekomendasi.</p>
+          <div class="table-wrap">
+            <table class="test-table">
+              <thead>
+                <tr>
+                  <th>Kode</th>
+                  <th>Skenario</th>
+                  <th>Perilaku yang Diharapkan</th>
+                  <th>Hasil Aktual (Top #1)</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${suiteResults.map((sc, i) => `
+                  <tr>
+                    <td><strong>${escapeHTML(sc.code)}</strong></td>
+                    <td>${escapeHTML(sc.name)}</td>
+                    <td>${escapeHTML(sc.expected)}</td>
+                    <td>${escapeHTML(sc.actualSummary)}</td>
+                    <td><span class="status-badge ${sc.passed ? "status-pass" : "status-fail"}">${sc.passed ? "PASS" : "FAIL"}</span></td>
+                    <td><button type="button" class="btn-secondary" onclick="runTestScenario(${i})">Jalankan</button></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCompareBar() {
+      const container = document.getElementById("compareBarContainer");
+      if (!container) return;
+
+      if (appState.compareIds.length === 0) {
+        container.innerHTML = "";
+        return;
+      }
+
+      const items = appState.compareIds
+        .map(id => PRODUCT_DATABASE.find(p => p.id === id))
+        .filter(Boolean);
+
+      const canCompare = items.length >= 2 && items.length <= 3;
+
+      container.innerHTML = `
+        <div class="compare-bar" role="region" aria-label="Panel Perbandingan Perangkat">
+          <div class="compare-items-preview">
+            <strong>Bandingkan (${items.length}/3):</strong>
+            ${items.map(it => `
+              <span class="compare-chip">
+                ${escapeHTML(it.name)}
+                <button type="button" aria-label="Hapus ${escapeHTML(it.name)} dari perbandingan" onclick="toggleCompare('${it.id}')">×</button>
+              </span>
+            `).join("")}
+            ${!canCompare ? `<span style="font-size:12px; color:var(--muted);">Pilih minimal 2 perangkat</span>` : ""}
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn-secondary" style="padding:6px 12px;" onclick="clearCompare()">Reset</button>
+            <button type="button" class="btn-primary" style="padding:7px 14px; ${canCompare ? "" : "opacity:0.55;"}" onclick="openCompareModal()">Bandingkan Sekarang</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildRadarSvg(breakdown) {
+      const size = 236;
+      const cx = size / 2;
+      const cy = size / 2;
+      const maxR = 64;
+      const count = breakdown.length;
+
+      const inkColor = "var(--ink)";
+      const mutedColor = "var(--muted)";
+      const lineColor = "var(--line)";
+      const accentColor = "var(--accent)";
+
+      if (count < 3) {
+        const avg = breakdown.reduce((s, b) => s + b.utility, 0) / Math.max(1, count);
+        const pct = Math.round(avg * 100);
+        const circum = 2 * Math.PI * 54;
+        const offset = circum * (1 - avg);
+        return `
+          <div style="display:grid; place-items:center;">
+            <svg width="164" height="164" viewBox="0 0 164 164" role="img" aria-label="Diagram utilitas rata-rata ${pct} persen">
+              <circle cx="82" cy="82" r="54" fill="none" stroke="${lineColor}" stroke-width="12"/>
+              <circle cx="82" cy="82" r="54" fill="none" stroke="${accentColor}" stroke-width="12"
+                stroke-dasharray="${circum.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}"
+                transform="rotate(-90 82 82)" stroke-linecap="round"/>
+              <text x="82" y="87" text-anchor="middle" font-size="22" font-weight="700" fill="${inkColor}">${pct}%</text>
+            </svg>
+            <span style="font-size:12px; color:var(--muted);">Rata-rata Utilitas</span>
+          </div>
+        `;
+      }
+
+      const levels = [0.25, 0.5, 0.75, 1.0];
+      const webPolygons = levels.map(lvl => {
+        const pts = breakdown.map((_, i) => {
+          const angle = (Math.PI * 2 * i) / count - Math.PI / 2;
+          const r = maxR * lvl;
+          return `${(cx + r * Math.cos(angle)).toFixed(1)},${(cy + r * Math.sin(angle)).toFixed(1)}`;
+        }).join(" ");
+        return `<polygon points="${pts}" fill="none" stroke="${lineColor}" stroke-width="1"/>`;
+      }).join("");
+
+      const axes = breakdown.map((b, i) => {
+        const angle = (Math.PI * 2 * i) / count - Math.PI / 2;
+        const x2 = (cx + maxR * Math.cos(angle)).toFixed(1);
+        const y2 = (cy + maxR * Math.sin(angle)).toFixed(1);
+        const lx = (cx + (maxR + 22) * Math.cos(angle)).toFixed(1);
+        const ly = (cy + (maxR + 22) * Math.sin(angle)).toFixed(1);
+        const rawLabel = b.criterion.replace(/^Kebutuhan:\s*/i, "");
+        const words = rawLabel.split(/\s+/);
+        const shortLabel = words.length > 1 && rawLabel.length > 13 ? words[0] : rawLabel;
+
+        return `
+          <line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="${lineColor}" stroke-width="1"/>
+          <text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle" font-size="10.5" fill="${mutedColor}">${escapeHTML(shortLabel)}</text>
+        `;
+      }).join("");
+
+      const dataPts = breakdown.map((b, i) => {
+        const angle = (Math.PI * 2 * i) / count - Math.PI / 2;
+        const r = maxR * Math.max(0.08, b.utility);
+        return `${(cx + r * Math.cos(angle)).toFixed(1)},${(cy + r * Math.sin(angle)).toFixed(1)}`;
+      }).join(" ");
+
+      return `
+        <div style="display:grid; place-items:center;">
+          <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="Grafik radar utilitas per kriteria">
+            ${webPolygons}
+            ${axes}
+            <polygon points="${dataPts}" fill="var(--accent-soft)" fill-opacity="0.75" stroke="${accentColor}" stroke-width="2"/>
+          </svg>
+        </div>
+      `;
+    }
+
+    function renderModals(focusOrigin = null) {
+      const root = document.getElementById("modalRoot");
+      if (!root) return;
+      root.innerHTML = "";
+
+      if (appState.showCompareModal && appState.compareIds.length >= 2) {
+        const items = appState.compareIds
+          .map(id => PRODUCT_DATABASE.find(p => p.id === id))
+          .filter(Boolean);
+
+        const sameCat = items.every(i => i.category === items[0].category);
+        if (!sameCat) {
+          appState.showCompareModal = false;
+          showToast("Perangkat yang dibandingkan harus berada dalam satu kategori.");
+          return;
+        }
+
+        const minPrice = Math.min(...items.map(i => i.price));
+        const allSpecKeys = [...new Set(items.flatMap(i => Object.keys(i.specs)))];
+        const allDetailKeys = [...new Set(items.flatMap(i => (i.details || []).map(([k]) => k)))];
+
+        const overlay = document.createElement("div");
+        overlay.id = "modalOverlay";
+        overlay.className = "overlay";
+        overlay.onclick = (e) => { if (e.target === overlay) closeAllModals(); };
+
+        overlay.innerHTML = `
+          <div class="modal-box wide" role="dialog" aria-modal="true" aria-labelledby="compareModalTitle">
+            <div class="card-top">
+              <span class="rank-badge">Perbandingan Perangkat Side-by-Side</span>
+              <button type="button" id="modalCloseBtn" class="btn-secondary" style="padding:4px 10px;" aria-label="Tutup modal perbandingan" onclick="closeAllModals()">✕</button>
+            </div>
+            <h2 id="compareModalTitle" style="font-size:21px; margin:8px 0 14px;">Komparasi ${items.length} ${escapeHTML(CATEGORY_CONFIG[items[0].category]?.label || "Perangkat")}</h2>
+
+            <div class="table-wrap">
+              <table class="detail-table">
+                <thead>
+                  <tr>
+                    <th>Atribut</th>
+                    ${items.map(it => `<th>${escapeHTML(it.name)}<div style="font-size:12px; font-weight:400; color:var(--muted);">${escapeHTML(it.brand)} · ${it.year}</div></th>`).join("")}
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Kategori</td>
+                    ${items.map(it => `<td>${escapeHTML(CATEGORY_CONFIG[it.category]?.label || it.category)}</td>`).join("")}
+                  </tr>
+                  <tr>
+                    <td>Estimasi Harga</td>
+                    ${items.map(it => `<td>${it.price === minPrice && items.length > 1 ? `<span class="best-highlight">${formatRupiah(it.price)} (Termurah)</span>` : formatRupiah(it.price)}</td>`).join("")}
+                  </tr>
+                  ${allSpecKeys.map(k => `
+                    <tr>
+                      <td>${escapeHTML(getSpecLabel(k))}</td>
+                      ${items.map(it => `<td>${it.specs[k] !== undefined ? escapeHTML(formatSpecValue(k, it.specs[k])) : "-"}</td>`).join("")}
+                    </tr>
+                  `).join("")}
+                  ${allDetailKeys.map(dk => {
+                    return `
+                      <tr>
+                        <td>${escapeHTML(dk)}</td>
+                        ${items.map(it => {
+                          const found = (it.details || []).find(([label]) => label === dk);
+                          return `<td>${found ? escapeHTML(found[1]) : "-"}</td>`;
+                        }).join("")}
+                      </tr>
+                    `;
+                  }).join("")}
+                  <tr>
+                    <td>Kecocokan Kuliah/Kantor</td>
+                    ${items.map(it => `<td>${it.suitability.kuliah}/3</td>`).join("")}
+                  </tr>
+                  <tr>
+                    <td>Kecocokan Gaming</td>
+                    ${items.map(it => `<td>${it.suitability.gaming}/3</td>`).join("")}
+                  </tr>
+                  <tr>
+                    <td>Kecocokan Editing/Desain</td>
+                    ${items.map(it => `<td>${it.suitability.editing}/3</td>`).join("")}
+                  </tr>
+                  <tr>
+                    <td>Ringkasan</td>
+                    ${items.map(it => `<td style="font-size:12.5px; color:var(--muted);">${escapeHTML(it.tagline)}</td>`).join("")}
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="action-bar" style="justify-content:flex-end;">
+              <button type="button" class="btn-secondary" onclick="clearCompare()">Hapus Pilihan Bandingkan</button>
+              <button type="button" class="btn-primary" onclick="closeAllModals()">Tutup</button>
+            </div>
+          </div>
+        `;
+
+        const box = overlay.querySelector(".modal-box");
+        box.addEventListener("keydown", (e) => trapFocusInModal(e, box));
+        root.appendChild(overlay);
+        const closeBtn = document.getElementById("modalCloseBtn");
+        if (closeBtn) closeBtn.focus();
+        return;
+      }
+
+      if (appState.activeModalId) {
+        const item = PRODUCT_DATABASE.find(p => p.id === appState.activeModalId);
+        if (!item) return;
+
+        const isGeneralView = appState.activeModalGeneral || appState.view !== "wizard" || appState.step !== 4 || appState.category !== item.category;
+        const evalRes = isGeneralView
+          ? evaluateProduct(item, { category: item.category, usage: "any", selectedSpecs: {}, specWeights: {} })
+          : evaluateProduct(item);
+
+        const overlay = document.createElement("div");
+        overlay.id = "modalOverlay";
+        overlay.className = "overlay";
+        overlay.onclick = (e) => { if (e.target === overlay) closeAllModals(); };
+
+        overlay.innerHTML = `
+          <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+            <div class="card-top">
+              <span class="rank-badge">${isGeneralView ? "Detail Perangkat & Profil Umum" : "Transparansi Penilaian Dynamic MAUT"}</span>
+              <span class="score-badge ${evalRes.isExactMatch ? "" : "partial"}">${isGeneralView ? `Skor Umum ${evalRes.score}%` : `Skor Total ${evalRes.score}%`}</span>
+            </div>
+            <h2 id="detailModalTitle" style="font-size:22px; margin-top:8px;">${escapeHTML(item.name)}</h2>
+            <p class="subtitle" style="margin-bottom:12px;">${escapeHTML(item.brand)} · Rilis ${item.year} · Estimasi harga <strong>${formatRupiah(item.price)}</strong></p>
+            ${isGeneralView ? `<div class="data-note" style="margin-bottom:12px;">Mode katalog/umum: skor dihitung berdasarkan kesesuaian umum lintas skenario tanpa memakai filter preferensi sesi wizard yang berbeda.</div>` : ""}
+
+            <div class="viz-grid">
+              ${buildRadarSvg(evalRes.breakdown)}
+              <div>
+                <div style="font-size:13px; font-weight:600; margin-bottom:10px;">Utilitas Lokal per Kriteria</div>
+                ${evalRes.breakdown.map(b => {
+                  const pct = Math.round(b.utility * 100);
+                  return `
+                    <div class="bar-row">
+                      <div class="bar-label-line">
+                        <span>${escapeHTML(b.criterion)} (w=${b.weight})</span>
+                        <span>${pct}%</span>
+                      </div>
+                      <div class="bar-track">
+                        <div class="bar-fill" style="width:${pct}%;"></div>
+                      </div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+
+            <h3 style="font-size:15px; margin:14px 0 6px;">Spesifikasi Teknis Lengkap</h3>
+            <table class="detail-table">
+              <tbody>
+                ${(item.details || []).map(([k, v]) => `<tr><td>${escapeHTML(k)}</td><td>${escapeHTML(v)}</td></tr>`).join("")}
+              </tbody>
+            </table>
+
+            <h3 style="font-size:15px; margin:16px 0 6px;">Rincian Evaluasi Bobot & Utilitas</h3>
+            <div class="table-wrap">
+              <table class="detail-table">
+                <thead>
+                  <tr>
+                    <th>Kriteria</th>
+                    <th>Bobot</th>
+                    <th>Utilitas</th>
+                    <th>Status Evaluasi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${evalRes.breakdown.map(b => `
+                    <tr>
+                      <td>${escapeHTML(b.criterion)}</td>
+                      <td>${b.weight}</td>
+                      <td>${(b.utility * 100).toFixed(1)}%</td>
+                      <td>${escapeHTML(b.status)}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+
+            <div class="action-bar" style="justify-content:flex-end;">
+              <button type="button" id="modalCloseBtn" class="btn-primary" onclick="closeAllModals()">Tutup</button>
+            </div>
+          </div>
+        `;
+
+        const box = overlay.querySelector(".modal-box");
+        box.addEventListener("keydown", (e) => trapFocusInModal(e, box));
+        root.appendChild(overlay);
+        const closeBtn = document.getElementById("modalCloseBtn");
+        if (closeBtn) closeBtn.focus();
+      }
+    }
+
+    function renderApp() {
+      renderNav();
+      const mainEl = document.getElementById("appContainer");
+      if (!mainEl) return;
+
+      if (appState.view === "catalog") {
+        renderCatalog(mainEl);
+      } else if (appState.view === "favorites") {
+        renderFavorites(mainEl);
+      } else if (appState.view === "history") {
+        renderRecommendationHistory(mainEl);
+      } else if (appState.view === "methodology") {
+        renderMethodology(mainEl);
+      } else if (appState.step === 1 || !appState.category) {
+        renderStep1(mainEl);
+      } else if (appState.step === 2) {
+        renderStep2(mainEl);
+      } else if (appState.step === 3) {
+        renderStep3(mainEl);
+      } else {
+        renderStep4(mainEl);
+      }
+
+      renderCompareBar();
+      if (appState.activeModalId || appState.showCompareModal) {
+        renderModals(appState.lastFocusedEl);
+      }
+    }
+
+    function applyTheme(theme) {
+      document.body.dataset.theme = theme;
+      const btn = document.getElementById("themeToggle");
+      if (btn) {
+        btn.textContent = theme === "dark" ? "☀ Mode Terang" : "☾ Mode Gelap";
+        btn.setAttribute("aria-label", theme === "dark" ? "Aktifkan mode terang" : "Aktifkan mode gelap");
+      }
+    }
+
+    function toggleTheme() {
+      const next = document.body.dataset.theme === "dark" ? "light" : "dark";
+      applyTheme(next);
+      saveStorage(STORAGE_KEYS.theme, next);
+      renderApp();
+    }
+
+    document.getElementById("brandHomeBtn")?.addEventListener("click", () => {
+      appState.view = "wizard";
+      appState.step = 1;
+      renderApp();
+    });
+
+    document.getElementById("themeToggle")?.addEventListener("click", toggleTheme);
+
+    try {
+      const savedTheme = localStorage.getItem(STORAGE_KEYS.theme);
+      applyTheme(savedTheme === "dark" ? "dark" : "light");
+    } catch (e) {
+      applyTheme("light");
+    }
+
+    renderApp();
+  </script>
+</body>
+</html>
